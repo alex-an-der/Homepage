@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const grid = $('grid');
 const editor = $('editor');
 
-let { rev, bookmarks } = JSON.parse($('store').textContent);
+let { rev, settings, bookmarks } = JSON.parse($('store').textContent);
 let editing = false;
 
 // ---------- Server ----------
@@ -33,12 +33,12 @@ function save() {
   pending++;
   queue = queue.then(async () => {
     try {
-      const sent = JSON.stringify(bookmarks);
-      ({ rev } = await api('save', { rev, bookmarks: JSON.parse(sent) }));
+      const sent = JSON.stringify({ settings, bookmarks });
+      ({ rev } = await api('save', { rev, ...JSON.parse(sent) }));
       dirty = false;
     } catch (err) {
       if (err.status === 409) {
-        ({ rev, bookmarks } = err.data);
+        ({ rev, settings, bookmarks } = err.data);
         dirty = false;
         render();
         toast('Auf einem anderen Gerät geändert. Der neue Stand ist geladen, bitte die letzte Änderung wiederholen.');
@@ -60,7 +60,7 @@ document.addEventListener('visibilitychange', async () => {
   try {
     const data = await api('state');
     if (idle() && data.rev > rev) {
-      ({ rev, bookmarks } = data);
+      ({ rev, settings, bookmarks } = data);
       render();
     }
   } catch {}
@@ -124,6 +124,7 @@ function tile(b) {
 }
 
 function render() {
+  applySettings();
   const nodes = bookmarks.map(tile);
   if (editing) {
     const li = document.createElement('li');
@@ -163,7 +164,7 @@ function setEditing(on) {
   document.body.classList.toggle('editing', on);
   $('gear').setAttribute('aria-pressed', on);
   $('gear').setAttribute('aria-label', on ? 'Bearbeiten beenden' : 'Bearbeiten');
-  $('bar').hidden = !on;
+  $('bar').hidden = $('settings').hidden = !on;
   sortable.option('disabled', !on);
   render();
 }
@@ -201,6 +202,35 @@ $('theme').onclick = () => {
   setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
   labelTheme();
 };
+
+// ---------- Datum & Uhrzeit ----------
+
+function applySettings() {
+  for (const key of ['date', 'time']) {
+    $(key).dataset.show = settings[key];
+    $('settings').querySelector(`[name=${key}][value=${settings[key]}]`).checked = true;
+  }
+}
+
+$('settings').onchange = e => {
+  settings = { ...settings, [e.target.name]: e.target.value };
+  applySettings();
+  save();
+};
+
+let clockTimer;
+function tick() {
+  const now = new Date();
+  const day = now.toLocaleDateString('de-DE', { weekday: 'long' });
+  const date = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  $('date').textContent = `${day} ${date}`;
+  $('time').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  clearTimeout(clockTimer);
+  clockTimer = setTimeout(tick, 60000 - now % 60000 + 20); // zur nächsten vollen Minute
+}
+// Am Handy ruhen Timer im Hintergrund, deshalb beim Zurückkehren sofort nachstellen.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+window.addEventListener('pageshow', tick);
 
 // ---------- Editor ----------
 
@@ -383,10 +413,6 @@ function toast(message, action, run) {
 
 // ---------- Start ----------
 
-function showDate() {
-  $('date').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-}
-showDate();
-setInterval(showDate, 60000);
+tick();
 labelTheme();
 render();

@@ -58,14 +58,29 @@ function with_lock(callable $fn): mixed
 function load_store(): array
 {
     if (!is_file(STORE_FILE)) {
-        return ['rev' => 0, 'bookmarks' => []];
+        return ['rev' => 0, 'settings' => clean_settings(null), 'bookmarks' => []];
     }
     $data = json_decode((string) file_get_contents(STORE_FILE), true);
     if (!is_array($data) || !is_array($data['bookmarks'] ?? null)) {
         // Nicht als leer behandeln: sonst würde das nächste Speichern alles überschreiben.
         throw new RuntimeException('data/bookmarks.json ist kein gültiges JSON.');
     }
-    return ['rev' => (int) ($data['rev'] ?? 0), 'bookmarks' => clean_bookmarks($data['bookmarks'])];
+    return [
+        'rev'       => (int) ($data['rev'] ?? 0),
+        'settings'  => clean_settings($data['settings'] ?? null),
+        'bookmarks' => clean_bookmarks($data['bookmarks']),
+    ];
+}
+
+/** Anzeige von Datum und Uhrzeit: on, off oder pc (nicht am Handy). */
+function clean_settings(mixed $settings): array
+{
+    $out = [];
+    foreach (['date', 'time'] as $key) {
+        $value = is_array($settings) ? ($settings[$key] ?? null) : null;
+        $out[$key] = in_array($value, ['on', 'off', 'pc'], true) ? $value : 'on';
+    }
+    return $out;
 }
 
 function clean_bookmarks(array $list): array

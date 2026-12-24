@@ -264,3 +264,23 @@ input::placeholder { color: var(--muted); opacity: .7; }
   .hint .touch { display: inline; }
   .hint .mouse { display: none; }
 }
+
+/* Datum & Uhrzeit */
+#clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6em; font-variant-numeric: tabular-nums; }
+#time { color: var(--muted); font-weight: 500; }
+[data-show=off] { display: none; }
+.icon-btn { margin-left: auto; }
+/* Handy = Touch und eine kurze Seite; gilt so auch im Querformat */
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 600px) {
+  [data-show=pc] { display: none; }
+}
+
+.settings { display: flex; flex-wrap: wrap; gap: 14px 32px; margin-bottom: 24px; }
+.settings fieldset { display: flex; align-items: center; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.settings legend { float: left; min-width: 4.2em; padding: 0; }
+.choice { display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.choice label { position: relative; margin: 0; color: var(--muted); font-size: .94rem; cursor: pointer; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; }
+.choice input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }

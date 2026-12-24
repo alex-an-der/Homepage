@@ -90,13 +90,25 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
 <?php else: ?>
 <body>
 <header class="top">
-  <h1 id="date"></h1>
+  <h1 id="clock"><span id="date"></span> <time id="time"></time></h1>
   <button id="gear" class="icon-btn" aria-label="Bearbeiten" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.88 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
   </button>
 </header>
 
 <main>
+  <div id="settings" class="settings" hidden>
+    <?php foreach (['date' => 'Datum', 'time' => 'Uhrzeit'] as $key => $name): ?>
+    <fieldset>
+      <legend><?= $name ?></legend>
+      <div class="choice">
+        <?php foreach (['on' => 'An', 'off' => 'Aus', 'pc' => 'Nur PC'] as $value => $label): ?>
+        <label><input type="radio" name="<?= $key ?>" value="<?= $value ?>"><span><?= $label ?></span></label>
+        <?php endforeach ?>
+      </div>
+    </fieldset>
+    <?php endforeach ?>
+  </div>
   <p id="hint" class="hint" hidden><span class="mouse">Ziehen zum Sortieren, anklicken zum Bearbeiten.</span><span class="touch">Halten und ziehen zum Sortieren, antippen zum Bearbeiten.</span></p>
   <ul id="grid" class="grid"></ul>
   <div id="empty" class="empty" hidden>

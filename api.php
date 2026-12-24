@@ -68,7 +68,11 @@ try {
             if ($current['rev'] !== $input['rev']) {
                 return [409, $current]; // Anderes Gerät war schneller
             }
-            $next = ['rev' => $current['rev'] + 1, 'bookmarks' => clean_bookmarks($input['bookmarks'])];
+            $next = [
+                'rev'       => $current['rev'] + 1,
+                'settings'  => clean_settings($input['settings'] ?? $current['settings']),
+                'bookmarks' => clean_bookmarks($input['bookmarks']),
+            ];
             write_atomic(STORE_FILE, json_encode(
                 $next,
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
