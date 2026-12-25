@@ -34,6 +34,7 @@ function language(): string
     }
     arsort($wanted);
     foreach (array_filter($wanted) as $code => $quality) {
+        $code = ['no' => 'nb', 'nn' => 'nb'][$code] ?? $code; // Norwegian has several codes
         if ($code === 'en' || is_file(LANG_DIR . "/$code.json")) {
             return $language = $code;
         }

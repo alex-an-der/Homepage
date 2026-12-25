@@ -13,7 +13,7 @@ A private start page for your own bookmarks, hosted on your own web space. Plain
 - **Dark and light mode**, remembered per device
 - **Date and time** in the format of your browser, each of them optional
 - **Several devices**: all of them share the same bookmarks, and an outdated page cannot overwrite newer changes
-- **Six languages**, chosen from your browser settings: English, German, French, Spanish, Italian and Portuguese
+- **18 languages**, chosen from your browser settings: Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Italian, Norwegian, Polish, Portuguese, Romanian, Spanish, Swedish, Turkish and Ukrainian
 
 ## Requirements
 
@@ -69,7 +69,7 @@ Everything is stored in the `data/` folder, which Git ignores:
 
 ## Add a language
 
-Copy one of the files in `lang/`, name it after the two-letter language code (e.g. `nl.json`) and translate the values. The keys are the English texts. The language is picked up automatically, and missing texts appear in English.
+Copy one of the files in `lang/`, name it after the two-letter language code (e.g. `hr.json`) and translate the values. The keys are the English texts. The language is picked up automatically, and missing texts appear in English.
 
 ## Run locally
 
