@@ -72,7 +72,7 @@ function load_store(): array
     ];
 }
 
-/** Anzeige von Datum und Uhrzeit: on, off oder pc (nicht am Handy). */
+/** Datum und Uhrzeit: on, off oder pc (nicht am Handy). Gruppen: on oder off. */
 function clean_settings(mixed $settings): array
 {
     $out = [];
@@ -80,20 +80,27 @@ function clean_settings(mixed $settings): array
         $value = is_array($settings) ? ($settings[$key] ?? null) : null;
         $out[$key] = in_array($value, ['on', 'off', 'pc'], true) ? $value : 'on';
     }
+    $out['groups'] = is_array($settings) && ($settings['groups'] ?? null) === 'on' ? 'on' : 'off';
     return $out;
 }
 
+/**
+ * Flache Liste aus Lesezeichen und Gruppen. „parent“ nennt die Gruppe eines Lesezeichens,
+ * leer heißt Startseite. Gruppen liegen immer auf der Startseite.
+ */
 function clean_bookmarks(array $list): array
 {
     $out = [];
     $ids = [];
+    $groups = [];
     foreach ($list as $item) {
         if (!is_array($item)) {
             continue;
         }
         $text = fn(string $key): string => is_string($item[$key] ?? null) ? trim($item[$key]) : '';
-        $url = $text('url');
-        if (!is_web_url($url)) {
+        $group = ($item['group'] ?? false) === true;
+        $url = $group ? '' : $text('url');
+        if (!$group && !is_web_url($url)) {
             continue;
         }
         $id = $text('id');
@@ -101,15 +108,26 @@ function clean_bookmarks(array $list): array
             $id = bin2hex(random_bytes(6));
         }
         $ids[$id] = true;
+        if ($group) {
+            $groups[$id] = true;
+        }
         $image = $text('image');
         $out[] = [
             'id'     => $id,
-            'title'  => $text('title') !== '' ? $text('title') : (string) parse_url($url, PHP_URL_HOST),
+            'title'  => $text('title') !== '' ? $text('title') : ($group ? 'Gruppe' : (string) parse_url($url, PHP_URL_HOST)),
             'url'    => $url,
             'image'  => is_image_name($image) ? $image : '',
             'custom' => ($item['custom'] ?? false) === true,
+            'group'  => $group,
+            'parent' => $group ? '' : $text('parent'),
         ];
     }
+    foreach ($out as &$item) {
+        if (!isset($groups[$item['parent']])) {
+            $item['parent'] = ''; // Gruppe gibt es nicht (mehr): zurück auf die Startseite
+        }
+    }
+    unset($item);
     return $out;
 }
 

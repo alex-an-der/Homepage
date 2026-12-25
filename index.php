@@ -98,21 +98,25 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
 
 <main>
   <div id="settings" class="settings" hidden>
-    <?php foreach (['date' => 'Datum', 'time' => 'Uhrzeit'] as $key => $name): ?>
+    <?php foreach (['date' => 'Datum', 'time' => 'Uhrzeit', 'groups' => 'Gruppen'] as $key => $name): ?>
     <fieldset>
       <legend><?= $name ?></legend>
       <div class="choice">
-        <?php foreach (['on' => 'An', 'off' => 'Aus', 'pc' => 'Nur PC'] as $value => $label): ?>
+        <?php foreach (['on' => 'An', 'off' => 'Aus'] + ($key === 'groups' ? [] : ['pc' => 'Nur PC']) as $value => $label): ?>
         <label><input type="radio" name="<?= $key ?>" value="<?= $value ?>"><span><?= $label ?></span></label>
         <?php endforeach ?>
       </div>
     </fieldset>
     <?php endforeach ?>
   </div>
+  <div id="crumb" class="crumb" hidden>
+    <button id="back" class="icon-btn" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="group-name"></h2>
+  </div>
   <p id="hint" class="hint" hidden><span class="mouse">Ziehen zum Sortieren, anklicken zum Bearbeiten.</span><span class="touch">Halten und ziehen zum Sortieren, antippen zum Bearbeiten.</span></p>
   <ul id="grid" class="grid"></ul>
   <div id="empty" class="empty" hidden>
-    <p>Noch keine Lesezeichen.</p>
+    <p id="empty-text"></p>
     <button id="first" class="btn primary">Lesezeichen hinzufügen</button>
   </div>
 </main>
@@ -126,22 +130,27 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
 <dialog id="editor" aria-labelledby="editor-title">
   <form method="dialog" novalidate>
     <h2 id="editor-title" tabindex="-1" autofocus></h2>
-    <label>Adresse
+    <label id="url-row">Adresse
       <input id="f-url" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="beispiel.de">
     </label>
     <p id="url-error" class="error" role="alert" hidden>Das ist keine gültige Webadresse.</p>
     <label>Text
       <input id="f-title" type="text" autocomplete="off" maxlength="80">
     </label>
+    <label id="parent-row">Gruppe
+      <select id="f-parent"></select>
+    </label>
     <div class="image-row">
       <div id="preview" class="thumb"></div>
       <div class="image-actions">
         <button type="button" id="pick" class="btn">Eigenes Bild</button>
         <button type="button" id="use-favicon" class="btn">Favicon holen</button>
+        <button type="button" id="clear-image" class="btn">Bild entfernen</button>
         <span id="image-status" role="status"></span>
       </div>
       <input id="file" type="file" accept="image/*" hidden>
     </div>
+    <button type="button" id="open-group" class="btn wide">Inhalt der Gruppe öffnen</button>
     <div class="actions">
       <button type="button" id="delete" class="btn danger">Löschen</button>
       <button type="button" id="cancel" class="btn">Abbrechen</button>

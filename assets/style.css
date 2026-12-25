@@ -44,7 +44,7 @@ body {
   font: 400 16px/1.45 'Instrument Sans', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -214,7 +214,7 @@ dialog {
 dialog::backdrop { background: #06090ca6; backdrop-filter: blur(6px); }
 dialog h2, .gate h1 { margin: 0 0 20px; font-size: 1.35rem; font-weight: 600; letter-spacing: -.01em; }
 label { display: block; margin-bottom: 16px; color: var(--muted); font-size: .9rem; }
-label input {
+label input, label select {
   display: block;
   width: 100%;
   height: 48px;
@@ -226,7 +226,7 @@ label input {
   color: var(--text);
   font-size: 1rem; /* unter 16px zoomt iOS hinein */
 }
-label input:focus-visible { outline-offset: 0; }
+label input:focus-visible, label select:focus-visible { outline-offset: 0; }
 input::placeholder { color: var(--muted); opacity: .7; }
 .error { margin: -6px 0 16px; color: var(--danger); font-size: .9rem; }
 .image-row { display: flex; align-items: center; gap: 18px; margin: 4px 0 24px; isolation: isolate; }
@@ -284,3 +284,23 @@ input::placeholder { color: var(--muted); opacity: .7; }
 .choice span { display: grid; place-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; }
 .choice input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Gruppen */
+.crumb { display: flex; align-items: center; gap: 4px; margin: -8px 0 16px -12px; }
+.crumb h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: 1.2rem; font-weight: 600; letter-spacing: -.01em; }
+.crumb .icon-btn { margin: 0; }
+.folder {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--muted) 24%, transparent);
+}
+.folder > span { display: grid; place-items: center; min-width: 0; min-height: 0; }
+.folder img, .folder img.small { width: 100%; height: 100%; min-height: 0; border-radius: 4px; }
+.folder img.glow { display: none; }
+.folder .letter { border-radius: 4px; font-size: .7rem; line-height: 1; }
+.btn.wide { width: 100%; margin-bottom: 16px; }

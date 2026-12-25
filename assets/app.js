@@ -68,6 +68,56 @@ document.addEventListener('visibilitychange', async () => {
 
 window.addEventListener('beforeunload', e => { if (pending || dirty) e.preventDefault(); });
 
+// ---------- Gruppen ----------
+
+const groupsOn = () => settings.groups === 'on';
+const childrenOf = id => bookmarks.filter(b => b.parent === id);
+
+/** Die geöffnete Gruppe steht in der Adresse, damit die Zurück-Taste funktioniert. */
+function currentGroup() {
+  const id = /^#g-([a-z0-9]+)$/.exec(location.hash)?.[1];
+  return id && groupsOn() ? bookmarks.find(b => b.group && b.id === id) : undefined;
+}
+
+/** Einträge der aktuellen Seite. Sind Gruppen aus, liegen alle Lesezeichen flach auf der Startseite. */
+function visible() {
+  if (!groupsOn()) return bookmarks.filter(b => !b.group);
+  return childrenOf(currentGroup()?.id ?? '');
+}
+
+/** Übernimmt die neue Reihenfolge der sichtbaren Einträge; alle anderen behalten ihren Platz. */
+function reorder(ids) {
+  const shown = new Set(ids);
+  const next = ids.map(id => bookmarks.find(b => b.id === id));
+  bookmarks = bookmarks.map(b => shown.has(b.id) ? next.shift() : b);
+}
+
+let homeScroll = 0;
+let lastGroup = currentGroup()?.id;
+let cameFromHome = false;
+
+window.addEventListener('hashchange', () => {
+  const id = currentGroup()?.id;
+  if (editor.open) editor.close();
+  render();
+  if (id) {
+    cameFromHome = !lastGroup;
+    scrollTo(0, 0);
+    $('back').focus({ preventScroll: true });
+  } else if (lastGroup) {
+    scrollTo(0, homeScroll);
+    grid.querySelector(`li[data-id="${lastGroup}"] a`)?.focus({ preventScroll: true });
+  }
+  lastGroup = id;
+});
+
+function openGroup(id) {
+  homeScroll = scrollY;
+  location.hash = `g-${id}`;
+}
+
+$('back').onclick = () => { cameFromHome ? history.back() : location.replace('#'); };
+
 // ---------- Kacheln ----------
 
 function hue(text) {
@@ -101,6 +151,19 @@ function paintThumb(el, { image, title, url }) {
   el.replaceChildren(glow, img);
 }
 
+/** Gruppe ohne eigenes Bild: Vorschau der ersten vier Lesezeichen. */
+function paintItem(el, b) {
+  if (!b.group || b.image) return paintThumb(el, b);
+  const folder = document.createElement('span');
+  folder.className = 'folder';
+  folder.append(...(b.id ? childrenOf(b.id) : []).slice(0, 4).map(child => {
+    const mini = document.createElement('span');
+    paintThumb(mini, child);
+    return mini;
+  }));
+  el.replaceChildren(folder);
+}
+
 function hostOf(url) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
 }
@@ -110,11 +173,12 @@ function tile(b) {
   li.dataset.id = b.id;
   const a = document.createElement('a');
   a.className = 'tile';
-  a.href = b.url;
+  a.href = b.group ? `#g-${b.id}` : b.url;
+  if (b.group) a.setAttribute('aria-label', `Gruppe ${b.title}`);
   a.draggable = false;
   const thumb = document.createElement('div');
   thumb.className = 'thumb';
-  paintThumb(thumb, b);
+  paintItem(thumb, b);
   const text = document.createElement('span');
   text.className = 'label';
   text.textContent = b.title;
@@ -123,19 +187,31 @@ function tile(b) {
   return li;
 }
 
+function addTile(label, path, run) {
+  const li = document.createElement('li');
+  li.className = 'fixed';
+  li.innerHTML = `<button class="tile add"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span><span class="label">${label}</span></button>`;
+  li.firstChild.onclick = run;
+  return li;
+}
+
 function render() {
   applySettings();
-  const nodes = bookmarks.map(tile);
+  const group = currentGroup();
+  const items = visible();
+  const nodes = items.map(tile);
   if (editing) {
-    const li = document.createElement('li');
-    li.className = 'fixed';
-    li.innerHTML = '<button class="tile add"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="label">Hinzufügen</span></button>';
-    li.firstChild.onclick = () => openEditor(null);
-    nodes.push(li);
+    nodes.push(addTile('Hinzufügen', 'M12 5v14M5 12h14', () => openEditor(null)));
+    if (groupsOn() && !group) {
+      nodes.push(addTile('Neue Gruppe', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 10.5v5M9.5 13h5', () => openEditor(null, true)));
+    }
   }
   grid.replaceChildren(...nodes);
-  $('empty').hidden = editing || bookmarks.length > 0;
-  $('hint').hidden = !editing || bookmarks.length === 0;
+  $('crumb').hidden = !group;
+  $('group-name').textContent = group?.title ?? '';
+  $('empty').hidden = editing || items.length > 0;
+  $('empty-text').textContent = group ? 'Diese Gruppe ist noch leer.' : 'Noch keine Lesezeichen.';
+  $('hint').hidden = !editing || items.length === 0;
 }
 
 // ---------- Bearbeiten & Sortieren ----------
@@ -153,8 +229,8 @@ const sortable = Sortable.create(grid, {
   fallbackTolerance: 5,
   onEnd: () => {
     const order = [...grid.querySelectorAll('li[data-id]')].map(li => li.dataset.id);
-    if (order.join() === bookmarks.map(b => b.id).join()) return;
-    bookmarks.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    if (order.join() === visible().map(b => b.id).join()) return;
+    reorder(order);
     save();
   },
 });
@@ -174,8 +250,12 @@ $('done').onclick = () => setEditing(false);
 $('first').onclick = () => { setEditing(true); openEditor(null); };
 
 grid.addEventListener('click', e => {
-  const li = editing && e.target.closest('li[data-id]');
+  const li = e.target.closest('li[data-id]');
   if (!li) return;
+  if (!editing) {
+    if (!currentGroup()) homeScroll = scrollY;
+    return;
+  }
   e.preventDefault();
   openEditor(bookmarks.find(b => b.id === li.dataset.id));
 });
@@ -186,10 +266,12 @@ grid.addEventListener('keydown', e => {
   const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
   if (!li || !step) return;
   e.preventDefault();
-  const from = bookmarks.findIndex(b => b.id === li.dataset.id);
+  const ids = visible().map(b => b.id);
+  const from = ids.indexOf(li.dataset.id);
   const to = from + step;
-  if (to < 0 || to >= bookmarks.length) return;
-  bookmarks.splice(to, 0, ...bookmarks.splice(from, 1));
+  if (to < 0 || to >= ids.length) return;
+  ids.splice(to, 0, ...ids.splice(from, 1));
+  reorder(ids);
   render();
   grid.children[to].firstChild.focus();
   save();
@@ -203,18 +285,19 @@ $('theme').onclick = () => {
   labelTheme();
 };
 
-// ---------- Datum & Uhrzeit ----------
+// ---------- Einstellungen, Datum & Uhrzeit ----------
 
 function applySettings() {
-  for (const key of ['date', 'time']) {
-    $(key).dataset.show = settings[key];
+  $('date').dataset.show = settings.date;
+  $('time').dataset.show = settings.time;
+  for (const key of ['date', 'time', 'groups']) {
     $('settings').querySelector(`[name=${key}][value=${settings[key]}]`).checked = true;
   }
 }
 
 $('settings').onchange = e => {
   settings = { ...settings, [e.target.name]: e.target.value };
-  applySettings();
+  render();
   save();
 };
 
@@ -234,7 +317,7 @@ window.addEventListener('pageshow', tick);
 
 // ---------- Editor ----------
 
-let draft = null; // { id, image, custom, imageUrl } des offenen Editors
+let draft = null; // { id, group, parent, image, custom, imageUrl } des offenen Editors
 const lookups = new Map();
 
 function lookup(url) {
@@ -256,12 +339,22 @@ function readUrl() {
 }
 
 function paintDraft() {
-  paintThumb($('preview'), { image: draft.image, title: $('f-title').value.trim(), url: readUrl() || '' });
+  paintItem($('preview'), { id: draft.id, group: draft.group, image: draft.image, title: $('f-title').value.trim(), url: readUrl() || '' });
+  $('clear-image').hidden = !draft.group || !draft.image;
 }
 
-function openEditor(b) {
-  draft = { id: b?.id ?? null, image: b?.image ?? '', custom: b?.custom ?? false, imageUrl: b?.url ?? null };
-  $('editor-title').textContent = b ? 'Lesezeichen bearbeiten' : 'Neues Lesezeichen';
+function openEditor(b, group = b?.group ?? false) {
+  const parent = b ? b.parent : currentGroup()?.id ?? '';
+  draft = { id: b?.id ?? null, group, parent, image: b?.image ?? '', custom: b?.custom ?? false, imageUrl: b?.url ?? null };
+  $('editor-title').textContent = group
+    ? (b ? 'Gruppe bearbeiten' : 'Neue Gruppe')
+    : (b ? 'Lesezeichen bearbeiten' : 'Neues Lesezeichen');
+  const groups = bookmarks.filter(x => x.group);
+  $('f-parent').replaceChildren(new Option('Keine', ''), ...groups.map(g => new Option(g.title, g.id)));
+  $('f-parent').value = parent;
+  $('parent-row').hidden = group || !groupsOn() || !groups.length;
+  $('url-row').hidden = $('use-favicon').hidden = group;
+  $('open-group').hidden = !group || !b;
   $('f-url').value = b?.url ?? '';
   $('f-title').value = b?.title ?? '';
   $('url-error').hidden = true;
@@ -269,7 +362,7 @@ function openEditor(b) {
   $('delete').hidden = !b;
   paintDraft();
   editor.showModal();
-  if (!b) $('f-url').focus();
+  if (!b) $(group ? 'f-title' : 'f-url').focus();
 }
 
 async function loadFavicon() {
@@ -300,6 +393,16 @@ $('use-favicon').onclick = () => {
   if (url) loadFavicon();
 };
 $('pick').onclick = () => $('file').click();
+$('clear-image').onclick = () => {
+  draft.image = '';
+  draft.custom = false;
+  paintDraft();
+};
+$('open-group').onclick = () => {
+  const { id } = draft;
+  editor.close();
+  openGroup(id);
+};
 
 $('file').onchange = async () => {
   const file = $('file').files[0];
@@ -343,17 +446,20 @@ async function shrink(file) {
 
 editor.querySelector('form').addEventListener('submit', e => {
   e.preventDefault();
-  const url = readUrl();
-  $('url-error').hidden = !!url;
-  if (!url) return $('f-url').focus();
+  const { group } = draft;
+  const url = group ? '' : readUrl();
+  $('url-error').hidden = group || !!url;
+  if (!group && !url) return $('f-url').focus();
 
-  const known = draft.custom || draft.imageUrl === url;
+  const known = group || draft.custom || draft.imageUrl === url;
   const b = {
     id: draft.id ?? Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(16).padStart(2, '0')).join(''),
-    title: $('f-title').value.trim() || hostOf(url),
+    title: $('f-title').value.trim() || (group ? 'Gruppe' : hostOf(url)),
     url,
     image: known ? draft.image : '',
     custom: draft.custom && !!draft.image,
+    group,
+    parent: group ? '' : $('f-parent').value,
   };
   const autoTitle = !$('f-title').value.trim();
   const i = bookmarks.findIndex(x => x.id === b.id);
@@ -361,7 +467,7 @@ editor.querySelector('form').addEventListener('submit', e => {
   editor.close();
   render();
   save();
-  if (!b.image) completeLater(b, autoTitle);
+  if (!group && !b.image) completeLater(b, autoTitle);
 });
 
 /** Favicon war beim Speichern noch nicht da: nachtragen, sobald es kommt. */
@@ -374,8 +480,10 @@ async function completeLater({ id, url, title }, autoTitle) {
   if (!found.image && newTitle === b.title) return;
   b.image = found.image;
   b.title = newTitle;
-  const li = grid.querySelector(`li[data-id="${id}"]`);
-  if (li && !Sortable.dragged) li.replaceWith(tile(b));
+  // Auf der Seite liegt die Kachel selbst oder ihre Gruppe, deren Vorschau das Icon zeigt.
+  const shown = visible().find(x => x.id === id || x.id === b.parent);
+  const li = shown && grid.querySelector(`li[data-id="${shown.id}"]`);
+  if (li && !Sortable.dragged) li.replaceWith(tile(shown));
   save();
 }
 
@@ -384,11 +492,15 @@ $('delete').onclick = () => {
   editor.close();
   if (i < 0) return;
   const [gone] = bookmarks.splice(i, 1);
+  // Lesezeichen einer gelöschten Gruppe kommen zurück auf die Startseite.
+  const freed = gone.group ? childrenOf(gone.id).map(b => b.id) : [];
+  for (const b of bookmarks) if (freed.includes(b.id)) b.parent = '';
   render();
   save();
-  toast(`„${gone.title}“ gelöscht.`, 'Rückgängig', () => {
+  toast(`„${gone.title}“ gelöscht.${freed.length ? ' Die Lesezeichen liegen wieder auf der Startseite.' : ''}`, 'Rückgängig', () => {
     if (bookmarks.some(b => b.id === gone.id)) return;
     bookmarks.splice(i, 0, gone);
+    for (const b of bookmarks) if (freed.includes(b.id) && !b.parent) b.parent = gone.id;
     render();
     save();
   });
