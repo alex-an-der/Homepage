@@ -68,5 +68,13 @@
   "Could not load the image.": "Kuvaa ei voitu ladata.",
   "“{name}” deleted.": "”{name}” poistettu.",
   "Its contents moved up one level.": "Sisältö siirrettiin tasoa ylemmäs.",
-  "Undo": "Kumoa"
+  "Undo": "Kumoa",
+  "Backup": "Kopio",
+  "Export": "Vie",
+  "Import": "Tuo",
+  "This replaces all current bookmarks and groups. Continue?": "Kaikki nykyiset kirjanmerkit ja ryhmät korvataan. Jatketaanko?",
+  "This file is not a valid backup.": "Tämä tiedosto ei ole kelvollinen varmuuskopio.",
+  "Importing backup …": "Tuodaan varmuuskopiota…",
+  "Backup imported.": "Varmuuskopio tuotu.",
+  "Export failed.": "Vienti epäonnistui."
 }

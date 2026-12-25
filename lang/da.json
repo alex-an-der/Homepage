@@ -68,5 +68,13 @@
   "Could not load the image.": "Billedet kunne ikke indlæses.",
   "“{name}” deleted.": "\"{name}\" er slettet.",
   "Its contents moved up one level.": "Indholdet er flyttet et niveau op.",
-  "Undo": "Fortryd"
+  "Undo": "Fortryd",
+  "Backup": "Backup",
+  "Export": "Eksporter",
+  "Import": "Importer",
+  "This replaces all current bookmarks and groups. Continue?": "Alle nuværende bogmærker og grupper bliver erstattet. Vil du fortsætte?",
+  "This file is not a valid backup.": "Filen er ikke en gyldig backup.",
+  "Importing backup …": "Importerer backup…",
+  "Backup imported.": "Backup importeret.",
+  "Export failed.": "Eksporten mislykkedes."
 }

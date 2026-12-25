@@ -68,5 +68,13 @@
   "Could not load the image.": "Не вдалося завантажити зображення.",
   "“{name}” deleted.": "«{name}» видалено.",
   "Its contents moved up one level.": "Вміст переміщено на рівень вище.",
-  "Undo": "Відновити"
+  "Undo": "Відновити",
+  "Backup": "Копія",
+  "Export": "Експорт",
+  "Import": "Імпорт",
+  "This replaces all current bookmarks and groups. Continue?": "Усі поточні закладки та групи буде замінено. Продовжити?",
+  "This file is not a valid backup.": "Цей файл не є дійсною резервною копією.",
+  "Importing backup …": "Імпорт резервної копії…",
+  "Backup imported.": "Резервну копію імпортовано.",
+  "Export failed.": "Не вдалося експортувати."
 }

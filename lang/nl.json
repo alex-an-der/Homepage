@@ -68,5 +68,13 @@
   "Could not load the image.": "De afbeelding kon niet worden geladen.",
   "“{name}” deleted.": "‘{name}’ verwijderd.",
   "Its contents moved up one level.": "De inhoud staat nu één niveau hoger.",
-  "Undo": "Ongedaan maken"
+  "Undo": "Ongedaan maken",
+  "Backup": "Back-up",
+  "Export": "Exporteren",
+  "Import": "Importeren",
+  "This replaces all current bookmarks and groups. Continue?": "Alle huidige bladwijzers en groepen worden vervangen. Doorgaan?",
+  "This file is not a valid backup.": "Dit bestand is geen geldige back-up.",
+  "Importing backup …": "Back-up importeren…",
+  "Backup imported.": "Back-up geïmporteerd.",
+  "Export failed.": "Exporteren mislukt."
 }

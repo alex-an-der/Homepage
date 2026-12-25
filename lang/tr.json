@@ -68,5 +68,13 @@
   "Could not load the image.": "Görsel yüklenemedi.",
   "“{name}” deleted.": "“{name}” silindi.",
   "Its contents moved up one level.": "İçeriği bir üst düzeye taşındı.",
-  "Undo": "Geri al"
+  "Undo": "Geri al",
+  "Backup": "Yedek",
+  "Export": "Dışa aktar",
+  "Import": "İçe aktar",
+  "This replaces all current bookmarks and groups. Continue?": "Mevcut tüm yer imleri ve gruplar değiştirilecek. Devam edilsin mi?",
+  "This file is not a valid backup.": "Bu dosya geçerli bir yedek değil.",
+  "Importing backup …": "Yedek içe aktarılıyor…",
+  "Backup imported.": "Yedek içe aktarıldı.",
+  "Export failed.": "Dışa aktarılamadı."
 }

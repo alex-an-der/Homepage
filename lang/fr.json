@@ -68,5 +68,13 @@
   "Could not load the image.": "Impossible de charger l’image.",
   "“{name}” deleted.": "« {name} » supprimé.",
   "Its contents moved up one level.": "Son contenu est remonté d’un niveau.",
-  "Undo": "Annuler"
+  "Undo": "Annuler",
+  "Backup": "Copie",
+  "Export": "Exporter",
+  "Import": "Importer",
+  "This replaces all current bookmarks and groups. Continue?": "Tous les favoris et groupes actuels seront remplacés. Continuer ?",
+  "This file is not a valid backup.": "Ce fichier n’est pas une sauvegarde valide.",
+  "Importing backup …": "Importation de la sauvegarde…",
+  "Backup imported.": "Sauvegarde importée.",
+  "Export failed.": "Échec de l’exportation."
 }

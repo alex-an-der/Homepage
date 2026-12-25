@@ -77,7 +77,7 @@ try {
                 $next,
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
             ));
-            prune_images($next['bookmarks']);
+            prune_images($next['bookmarks'], $current['bookmarks']);
             return [200, $next];
         });
         reply($store, $status);

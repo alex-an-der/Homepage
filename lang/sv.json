@@ -68,5 +68,13 @@
   "Could not load the image.": "Bilden kunde inte läsas in.",
   "“{name}” deleted.": "”{name}” har tagits bort.",
   "Its contents moved up one level.": "Innehållet har flyttats upp en nivå.",
-  "Undo": "Ångra"
+  "Undo": "Ångra",
+  "Backup": "Backup",
+  "Export": "Exportera",
+  "Import": "Importera",
+  "This replaces all current bookmarks and groups. Continue?": "Alla nuvarande bokmärken och grupper ersätts. Vill du fortsätta?",
+  "This file is not a valid backup.": "Filen är inte en giltig säkerhetskopia.",
+  "Importing backup …": "Importerar säkerhetskopia…",
+  "Backup imported.": "Säkerhetskopian har importerats.",
+  "Export failed.": "Exporten misslyckades."
 }

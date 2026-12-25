@@ -68,5 +68,13 @@
   "Could not load the image.": "Bild konnte nicht geladen werden.",
   "“{name}” deleted.": "„{name}“ gelöscht.",
   "Its contents moved up one level.": "Der Inhalt liegt jetzt eine Ebene höher.",
-  "Undo": "Rückgängig"
+  "Undo": "Rückgängig",
+  "Backup": "Backup",
+  "Export": "Exportieren",
+  "Import": "Importieren",
+  "This replaces all current bookmarks and groups. Continue?": "Das ersetzt alle jetzigen Lesezeichen und Gruppen. Fortfahren?",
+  "This file is not a valid backup.": "Diese Datei ist keine gültige Sicherung.",
+  "Importing backup …": "Sicherung wird importiert …",
+  "Backup imported.": "Sicherung importiert.",
+  "Export failed.": "Export fehlgeschlagen."
 }

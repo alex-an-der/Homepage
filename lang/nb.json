@@ -68,5 +68,13 @@
   "Could not load the image.": "Kunne ikke laste inn bildet.",
   "“{name}” deleted.": "«{name}» er slettet.",
   "Its contents moved up one level.": "Innholdet er flyttet ett nivå opp.",
-  "Undo": "Angre"
+  "Undo": "Angre",
+  "Backup": "Backup",
+  "Export": "Eksporter",
+  "Import": "Importer",
+  "This replaces all current bookmarks and groups. Continue?": "Alle nåværende bokmerker og grupper blir erstattet. Vil du fortsette?",
+  "This file is not a valid backup.": "Filen er ikke en gyldig sikkerhetskopi.",
+  "Importing backup …": "Importerer sikkerhetskopi…",
+  "Backup imported.": "Sikkerhetskopien er importert.",
+  "Export failed.": "Eksporten mislyktes."
 }

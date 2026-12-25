@@ -68,5 +68,13 @@
   "Could not load the image.": "A képet nem sikerült betölteni.",
   "“{name}” deleted.": "„{name}” törölve.",
   "Its contents moved up one level.": "A tartalma egy szinttel feljebb került.",
-  "Undo": "Visszavonás"
+  "Undo": "Visszavonás",
+  "Backup": "Mentés",
+  "Export": "Exportálás",
+  "Import": "Importálás",
+  "This replaces all current bookmarks and groups. Continue?": "Ez lecseréli az összes jelenlegi könyvjelzőt és csoportot. Folytatja?",
+  "This file is not a valid backup.": "Ez a fájl nem érvényes biztonsági mentés.",
+  "Importing backup …": "Biztonsági mentés importálása…",
+  "Backup imported.": "A biztonsági mentés importálva.",
+  "Export failed.": "Az exportálás nem sikerült."
 }

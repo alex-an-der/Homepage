@@ -12,6 +12,7 @@ A private start page for your own bookmarks, hosted on your own web space. Plain
 - **Works on phone and desktop**, and can be added to the home screen
 - **Dark and light mode**, remembered per device
 - **Date and time** in the format of your browser, each of them optional
+- **Backup** of everything in a single file, with export and import
 - **Several devices**: all of them share the same bookmarks, and an outdated page cannot overwrite newer changes
 - **18 languages**, chosen from your browser settings: Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Italian, Norwegian, Polish, Portuguese, Romanian, Spanish, Swedish, Turkish and Ukrainian
 
@@ -58,7 +59,8 @@ Everything is stored in the `data/` folder, which Git ignores:
 | `data/img/` | Favicons and custom images |
 | `data/auth.php` | Password hash and the key that signs the login cookie |
 
-- **Backup:** copy the `data/` folder.
+- **Backup:** click the gear, then **Export**. The file contains your bookmarks, groups, settings and images, but not your password. It is not encrypted. **Import** replaces everything with the contents of such a file. Alternatively, copy the `data/` folder.
+- **New server:** install the page, set a password and import your backup.
 - **Update:** run `git pull`, or replace all files except `data/`.
 - **Forgotten password:** delete `data/auth.php`, then open the page right away and set a new one. This signs out all devices.
 

@@ -188,12 +188,22 @@ function clean_bookmarks(array $list): array
     return $out;
 }
 
-/** Removes images no longer in use. Recent ones stay, they may belong to an open editor. */
-function prune_images(array $bookmarks): void
+/**
+ * Removes images that have been unused for a day. Until then they may still be needed,
+ * by an open editor or to undo a change.
+ */
+function prune_images(array $bookmarks, array $before): void
 {
     $used = array_flip(array_column($bookmarks, 'image'));
+    $usedBefore = array_flip(array_column($before, 'image'));
     foreach (glob(IMG_DIR . '/*') ?: [] as $file) {
-        if (!isset($used[basename($file)]) && filemtime($file) < time() - 86400) {
+        $name = basename($file);
+        if (isset($used[$name])) {
+            continue;
+        }
+        if (isset($usedBefore[$name])) {
+            @touch($file); // unused from now on
+        } elseif (filemtime($file) < time() - 86400) {
             @unlink($file);
         }
     }

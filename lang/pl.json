@@ -68,5 +68,13 @@
   "Could not load the image.": "Nie udało się wczytać obrazu.",
   "“{name}” deleted.": "Usunięto „{name}”.",
   "Its contents moved up one level.": "Zawartość przeniesiono o poziom wyżej.",
-  "Undo": "Cofnij"
+  "Undo": "Cofnij",
+  "Backup": "Kopia",
+  "Export": "Eksportuj",
+  "Import": "Importuj",
+  "This replaces all current bookmarks and groups. Continue?": "Wszystkie obecne zakładki i grupy zostaną zastąpione. Kontynuować?",
+  "This file is not a valid backup.": "Ten plik nie jest prawidłową kopią zapasową.",
+  "Importing backup …": "Importowanie kopii zapasowej…",
+  "Backup imported.": "Zaimportowano kopię zapasową.",
+  "Export failed.": "Eksport nie powiódł się."
 }

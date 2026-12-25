@@ -68,5 +68,13 @@
   "Could not load the image.": "No se pudo cargar la imagen.",
   "“{name}” deleted.": "«{name}» eliminado.",
   "Its contents moved up one level.": "Su contenido ha subido un nivel.",
-  "Undo": "Deshacer"
+  "Undo": "Deshacer",
+  "Backup": "Copia",
+  "Export": "Exportar",
+  "Import": "Importar",
+  "This replaces all current bookmarks and groups. Continue?": "Se reemplazarán todos los marcadores y grupos actuales. ¿Continuar?",
+  "This file is not a valid backup.": "Este archivo no es una copia de seguridad válida.",
+  "Importing backup …": "Importando copia de seguridad…",
+  "Backup imported.": "Copia de seguridad importada.",
+  "Export failed.": "Error al exportar."
 }

@@ -110,6 +110,14 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
       </div>
     </fieldset>
     <?php endforeach ?>
+    <fieldset>
+      <legend><?= $t('Backup') ?></legend>
+      <div class="backup">
+        <button type="button" id="export" class="btn"><?= $t('Export') ?></button>
+        <button type="button" id="import" class="btn"><?= $t('Import') ?></button>
+      </div>
+      <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    </fieldset>
   </div>
   <p id="hint" class="hint" hidden><span class="mouse"><?= $t('Drag to sort, click to edit.') ?></span><span class="touch"><?= $t('Hold and drag to sort, tap to edit.') ?></span></p>
   <ul id="grid" class="grid"></ul>

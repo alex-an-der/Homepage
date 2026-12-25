@@ -68,5 +68,13 @@
   "Could not load the image.": "Δεν ήταν δυνατή η φόρτωση της εικόνας.",
   "“{name}” deleted.": "Το «{name}» διαγράφηκε.",
   "Its contents moved up one level.": "Το περιεχόμενό του ανέβηκε ένα επίπεδο.",
-  "Undo": "Αναίρεση"
+  "Undo": "Αναίρεση",
+  "Backup": "Αντίγραφο",
+  "Export": "Εξαγωγή",
+  "Import": "Εισαγωγή",
+  "This replaces all current bookmarks and groups. Continue?": "Όλοι οι τρέχοντες σελιδοδείκτες και οι ομάδες θα αντικατασταθούν. Συνέχεια;",
+  "This file is not a valid backup.": "Αυτό το αρχείο δεν είναι έγκυρο αντίγραφο ασφαλείας.",
+  "Importing backup …": "Εισαγωγή αντιγράφου ασφαλείας…",
+  "Backup imported.": "Το αντίγραφο ασφαλείας εισήχθη.",
+  "Export failed.": "Η εξαγωγή απέτυχε."
 }

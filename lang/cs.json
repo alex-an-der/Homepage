@@ -68,5 +68,13 @@
   "Could not load the image.": "Obrázek se nepodařilo načíst.",
   "“{name}” deleted.": "Smazáno: „{name}“.",
   "Its contents moved up one level.": "Obsah se přesunul o úroveň výš.",
-  "Undo": "Vrátit zpět"
+  "Undo": "Vrátit zpět",
+  "Backup": "Záloha",
+  "Export": "Exportovat",
+  "Import": "Importovat",
+  "This replaces all current bookmarks and groups. Continue?": "Všechny současné záložky a skupiny budou nahrazeny. Pokračovat?",
+  "This file is not a valid backup.": "Tento soubor není platná záloha.",
+  "Importing backup …": "Import zálohy…",
+  "Backup imported.": "Záloha byla importována.",
+  "Export failed.": "Export se nezdařil."
 }

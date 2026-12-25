@@ -328,6 +328,7 @@ function applySettings() {
 }
 
 $('settings').onchange = e => {
+  if (e.target.type !== 'radio') return;
   settings = { ...settings, [e.target.name]: e.target.value };
   applySettings();
   save();
@@ -548,6 +549,101 @@ $('delete').onclick = () => {
 };
 $('cancel').onclick = () => editor.close();
 editor.addEventListener('close', () => { draft = null; });
+
+// ---------- Backup ----------
+
+/** Runs a task for each item, a few at a time. */
+async function inBatches(items, run, size = 6) {
+  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(run));
+}
+
+const toBase64 = blob => new Promise((ok, fail) => {
+  const reader = new FileReader();
+  reader.onload = () => ok(reader.result.split(',')[1] ?? '');
+  reader.onerror = () => fail(reader.error);
+  reader.readAsDataURL(blob);
+});
+
+/** Saves everything, images included, in a single JSON file. */
+$('export').onclick = async () => {
+  $('export').disabled = true;
+  try {
+    const content = { exported: new Date().toISOString(), settings, bookmarks, images: {} };
+    const names = [...new Set(bookmarks.map(b => b.image).filter(Boolean))];
+    await inBatches(names, async name => {
+      const res = await fetch(`api.php?img=${name}`);
+      if (res.status === 404) return; // already missing on the server
+      if (!res.ok) throw new Error('image');
+      content.images[name] = await toBase64(await res.blob());
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' }));
+    const now = new Date();
+    const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+    link.download = `homepage-backup-${day}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch {
+    toast(t('Export failed.'));
+  } finally {
+    $('export').disabled = false;
+  }
+};
+
+/** Reads a backup, or returns null if the file is not one. Also accepts data/bookmarks.json. */
+async function readBackup(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const valid = Array.isArray(data.bookmarks) && data.bookmarks.length > 0
+      && data.bookmarks.every(b => b?.group === true || /^https?:\/\//i.test(b?.url));
+    if (!valid) return null;
+    const images = Object.entries(data.images ?? {})
+      .map(([name, content]) => [name, new Blob([Uint8Array.from(atob(content), c => c.charCodeAt(0))])]);
+    return { settings: data.settings ?? settings, bookmarks: data.bookmarks, images };
+  } catch { return null; }
+}
+
+$('import').onclick = () => $('backup-file').click();
+
+$('backup-file').onchange = async () => {
+  const file = $('backup-file').files[0];
+  $('backup-file').value = '';
+  if (!file) return;
+  const backup = await readBackup(file);
+  if (!backup) return toast(t('This file is not a valid backup.'));
+  if (bookmarks.length && !confirm(t('This replaces all current bookmarks and groups. Continue?'))) return;
+
+  $('import').disabled = true;
+  pending++;
+  toast(t('Importing backup …'));
+  try {
+    await inBatches(backup.images, async ([, blob]) => {
+      // The server names images after their content, so the names in the backup stay valid.
+      try { await api('upload', blob); } catch (err) { if (err.status !== 415) throw err; }
+    });
+    await queue;
+    const before = { settings, bookmarks };
+    ({ rev, settings, bookmarks } = await api('save', { rev, settings: backup.settings, bookmarks: backup.bookmarks }));
+    dirty = false;
+    render();
+    toast(t('Backup imported.'), t('Undo'), () => {
+      ({ settings, bookmarks } = before);
+      render();
+      save();
+    });
+  } catch (err) {
+    if (err.status === 409) {
+      ({ rev, settings, bookmarks } = err.data);
+      render();
+    }
+    toast(err.status === 409
+      ? t('Changed on another device. The latest version is loaded, please repeat your last change.')
+      : t('Not saved: {reason}', { reason: err.status ? err.message : t('no connection.') }));
+  } finally {
+    pending--;
+    $('import').disabled = false;
+  }
+};
 
 // ---------- Messages ----------
 
