@@ -98,20 +98,16 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
 
 <main>
   <div id="settings" class="settings" hidden>
-    <?php foreach (['date' => 'Datum', 'time' => 'Uhrzeit', 'groups' => 'Gruppen'] as $key => $name): ?>
+    <?php foreach (['date' => 'Datum', 'time' => 'Uhrzeit'] as $key => $name): ?>
     <fieldset>
       <legend><?= $name ?></legend>
       <div class="choice">
-        <?php foreach (['on' => 'An', 'off' => 'Aus'] + ($key === 'groups' ? [] : ['pc' => 'Nur PC']) as $value => $label): ?>
+        <?php foreach (['on' => 'An', 'off' => 'Aus', 'pc' => 'Nur PC'] as $value => $label): ?>
         <label><input type="radio" name="<?= $key ?>" value="<?= $value ?>"><span><?= $label ?></span></label>
         <?php endforeach ?>
       </div>
     </fieldset>
     <?php endforeach ?>
-  </div>
-  <div id="crumb" class="crumb" hidden>
-    <button id="back" class="icon-btn" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h2 id="group-name"></h2>
   </div>
   <p id="hint" class="hint" hidden><span class="mouse">Ziehen zum Sortieren, anklicken zum Bearbeiten.</span><span class="touch">Halten und ziehen zum Sortieren, antippen zum Bearbeiten.</span></p>
   <ul id="grid" class="grid"></ul>
@@ -137,7 +133,7 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
     <label>Text
       <input id="f-title" type="text" autocomplete="off" maxlength="80">
     </label>
-    <label id="parent-row">Gruppe
+    <label id="parent-row">Liegt in
       <select id="f-parent"></select>
     </label>
     <div class="image-row">

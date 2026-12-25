@@ -72,7 +72,7 @@ function load_store(): array
     ];
 }
 
-/** Datum und Uhrzeit: on, off oder pc (nicht am Handy). Gruppen: on oder off. */
+/** Anzeige von Datum und Uhrzeit: on, off oder pc (nicht am Handy). */
 function clean_settings(mixed $settings): array
 {
     $out = [];
@@ -80,19 +80,18 @@ function clean_settings(mixed $settings): array
         $value = is_array($settings) ? ($settings[$key] ?? null) : null;
         $out[$key] = in_array($value, ['on', 'off', 'pc'], true) ? $value : 'on';
     }
-    $out['groups'] = is_array($settings) && ($settings['groups'] ?? null) === 'on' ? 'on' : 'off';
     return $out;
 }
 
 /**
- * Flache Liste aus Lesezeichen und Gruppen. „parent“ nennt die Gruppe eines Lesezeichens,
- * leer heißt Startseite. Gruppen liegen immer auf der Startseite.
+ * Flache Liste aus Lesezeichen und Gruppen. „parent“ nennt die Gruppe, in der ein Eintrag
+ * liegt, leer heißt Startseite. Gruppen dürfen beliebig tief verschachtelt sein.
  */
 function clean_bookmarks(array $list): array
 {
     $out = [];
     $ids = [];
-    $groups = [];
+    $parents = []; // Gruppe => Gruppe darüber
     foreach ($list as $item) {
         if (!is_array($item)) {
             continue;
@@ -109,7 +108,7 @@ function clean_bookmarks(array $list): array
         }
         $ids[$id] = true;
         if ($group) {
-            $groups[$id] = true;
+            $parents[$id] = $text('parent');
         }
         $image = $text('image');
         $out[] = [
@@ -119,12 +118,22 @@ function clean_bookmarks(array $list): array
             'image'  => is_image_name($image) ? $image : '',
             'custom' => ($item['custom'] ?? false) === true,
             'group'  => $group,
-            'parent' => $group ? '' : $text('parent'),
+            'parent' => $text('parent'),
         ];
     }
     foreach ($out as &$item) {
-        if (!isset($groups[$item['parent']])) {
-            $item['parent'] = ''; // Gruppe gibt es nicht (mehr): zurück auf die Startseite
+        // Der Weg nach oben muss auf der Startseite enden. Fehlt eine Gruppe oder geht es
+        // im Kreis, kommt der Eintrag auf die Startseite, sonst wäre er unerreichbar.
+        $seen = [$item['id']];
+        for ($up = $item['parent']; $up !== ''; $up = $parents[$up]) {
+            if (!isset($parents[$up]) || in_array($up, $seen, true)) {
+                $item['parent'] = '';
+                if ($item['group']) {
+                    $parents[$item['id']] = '';
+                }
+                break;
+            }
+            $seen[] = $up;
         }
     }
     unset($item);

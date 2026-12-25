@@ -70,19 +70,24 @@ window.addEventListener('beforeunload', e => { if (pending || dirty) e.preventDe
 
 // ---------- Gruppen ----------
 
-const groupsOn = () => settings.groups === 'on';
 const childrenOf = id => bookmarks.filter(b => b.parent === id);
+const groupById = id => bookmarks.find(b => b.group && b.id === id);
 
 /** Die geöffnete Gruppe steht in der Adresse, damit die Zurück-Taste funktioniert. */
 function currentGroup() {
-  const id = /^#g-([a-z0-9]+)$/.exec(location.hash)?.[1];
-  return id && groupsOn() ? bookmarks.find(b => b.group && b.id === id) : undefined;
+  return groupById(/^#g-([a-z0-9]+)$/.exec(location.hash)?.[1]);
 }
 
-/** Einträge der aktuellen Seite. Sind Gruppen aus, liegen alle Lesezeichen flach auf der Startseite. */
-function visible() {
-  if (!groupsOn()) return bookmarks.filter(b => !b.group);
-  return childrenOf(currentGroup()?.id ?? '');
+/** Kennung der aktuellen Seite: Gruppe oder leer für die Startseite. */
+const currentId = () => currentGroup()?.id ?? '';
+const visible = () => childrenOf(currentId());
+
+/** Alle Gruppen mit vollem Pfad, in Baumreihenfolge. „skip“ fehlt samt Inhalt. */
+function groupPaths(skip, parent = '', prefix = '') {
+  return childrenOf(parent).filter(b => b.group && b.id !== skip).flatMap(g => {
+    const path = prefix + g.title;
+    return [[path, g.id], ...groupPaths(skip, g.id, `${path} › `)];
+  });
 }
 
 /** Übernimmt die neue Reihenfolge der sichtbaren Einträge; alle anderen behalten ihren Platz. */
@@ -92,31 +97,32 @@ function reorder(ids) {
   bookmarks = bookmarks.map(b => shown.has(b.id) ? next.shift() : b);
 }
 
-let homeScroll = 0;
-let lastGroup = currentGroup()?.id;
-let cameFromHome = false;
+const scrolls = {}; // Scrollposition je Seite
+let lastId = currentId();
 
 window.addEventListener('hashchange', () => {
-  const id = currentGroup()?.id;
+  const group = currentGroup();
+  const id = currentId();
+  if (!history.state) history.replaceState({ from: lastId }, '');
   if (editor.open) editor.close();
   render();
-  if (id) {
-    cameFromHome = !lastGroup;
-    scrollTo(0, 0);
-    $('back').focus({ preventScroll: true });
-  } else if (lastGroup) {
-    scrollTo(0, homeScroll);
-    grid.querySelector(`li[data-id="${lastGroup}"] a`)?.focus({ preventScroll: true });
-  }
-  lastGroup = id;
+  const down = group?.parent === lastId;
+  scrollTo(0, down ? 0 : scrolls[id] ?? 0);
+  grid.querySelector(down ? '.up button' : `li[data-id="${lastId}"] a`)?.focus({ preventScroll: true });
+  lastId = id;
 });
 
 function openGroup(id) {
-  homeScroll = scrollY;
+  scrolls[currentId()] = scrollY;
   location.hash = `g-${id}`;
 }
 
-$('back').onclick = () => { cameFromHome ? history.back() : location.replace('#'); };
+/** Eine Ebene nach oben, ohne den Verlauf unnötig zu verlängern. */
+function goUp() {
+  const { parent } = currentGroup();
+  if (history.state?.from === parent) history.back();
+  else location.replace(parent ? `#g-${parent}` : '#');
+}
 
 // ---------- Kacheln ----------
 
@@ -151,17 +157,32 @@ function paintThumb(el, { image, title, url }) {
   el.replaceChildren(glow, img);
 }
 
-/** Gruppe ohne eigenes Bild: Vorschau der ersten vier Lesezeichen. */
+const ICONS = {
+  add: 'M12 5v14M5 12h14',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
+  newGroup: 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 10.5v5M9.5 13h5',
+};
+const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+
+/** Gruppe ohne eigenes Bild: die ersten vier Einträge klein, leer ein Ordnersymbol. */
 function paintItem(el, b) {
   if (!b.group || b.image) return paintThumb(el, b);
-  const folder = document.createElement('span');
-  folder.className = 'folder';
-  folder.append(...(b.id ? childrenOf(b.id) : []).slice(0, 4).map(child => {
-    const mini = document.createElement('span');
-    paintThumb(mini, child);
-    return mini;
-  }));
-  el.replaceChildren(folder);
+  const box = document.createElement('span');
+  box.className = 'folder';
+  const items = b.id ? childrenOf(b.id).slice(0, 4) : [];
+  if (items.length) {
+    box.append(...items.map(child => {
+      const mini = document.createElement('span');
+      if (child.group && !child.image) mini.innerHTML = icon('folder');
+      else paintThumb(mini, child);
+      return mini;
+    }));
+  } else {
+    box.classList.add('blank');
+    box.innerHTML = icon('folder');
+  }
+  el.replaceChildren(box);
 }
 
 function hostOf(url) {
@@ -187,10 +208,12 @@ function tile(b) {
   return li;
 }
 
-function addTile(label, path, run) {
+/** Feste Kachel mit Symbol, die sich nicht verschieben lässt. */
+function fixedTile(name, label, run) {
   const li = document.createElement('li');
-  li.className = 'fixed';
-  li.innerHTML = `<button class="tile add"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span><span class="label">${label}</span></button>`;
+  li.className = `fixed ${name === 'up' ? 'up' : ''}`;
+  li.innerHTML = `<button class="tile ${name === 'up' ? '' : 'add'}"><span class="thumb">${icon(name)}</span><span class="label"></span></button>`;
+  li.querySelector('.label').textContent = label;
   li.firstChild.onclick = run;
   return li;
 }
@@ -200,15 +223,20 @@ function render() {
   const group = currentGroup();
   const items = visible();
   const nodes = items.map(tile);
+  if (group) {
+    const target = groupById(group.parent)?.title ?? 'Startseite';
+    const up = fixedTile('up', target, goUp);
+    up.firstChild.setAttribute('aria-label', `Nach oben: ${target}`);
+    nodes.unshift(up);
+  }
   if (editing) {
-    nodes.push(addTile('Hinzufügen', 'M12 5v14M5 12h14', () => openEditor(null)));
-    if (groupsOn() && !group) {
-      nodes.push(addTile('Neue Gruppe', 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 10.5v5M9.5 13h5', () => openEditor(null, true)));
-    }
+    nodes.push(
+      fixedTile('add', 'Hinzufügen', () => openEditor(null)),
+      fixedTile('newGroup', 'Neue Gruppe', () => openEditor(null, true)),
+    );
   }
   grid.replaceChildren(...nodes);
-  $('crumb').hidden = !group;
-  $('group-name').textContent = group?.title ?? '';
+  document.title = group?.title ?? 'Startseite';
   $('empty').hidden = editing || items.length > 0;
   $('empty-text').textContent = group ? 'Diese Gruppe ist noch leer.' : 'Noch keine Lesezeichen.';
   $('hint').hidden = !editing || items.length === 0;
@@ -227,6 +255,7 @@ const sortable = Sortable.create(grid, {
   touchStartThreshold: 6,
   forceFallback: true,    // gleiches Verhalten auf allen Geräten
   fallbackTolerance: 5,
+  onMove: e => !e.related.classList.contains('fixed'),
   onEnd: () => {
     const order = [...grid.querySelectorAll('li[data-id]')].map(li => li.dataset.id);
     if (order.join() === visible().map(b => b.id).join()) return;
@@ -253,7 +282,7 @@ grid.addEventListener('click', e => {
   const li = e.target.closest('li[data-id]');
   if (!li) return;
   if (!editing) {
-    if (!currentGroup()) homeScroll = scrollY;
+    scrolls[currentId()] = scrollY;
     return;
   }
   e.preventDefault();
@@ -273,7 +302,7 @@ grid.addEventListener('keydown', e => {
   ids.splice(to, 0, ...ids.splice(from, 1));
   reorder(ids);
   render();
-  grid.children[to].firstChild.focus();
+  grid.querySelector(`li[data-id="${ids[to]}"] a`).focus();
   save();
 });
 
@@ -288,16 +317,15 @@ $('theme').onclick = () => {
 // ---------- Einstellungen, Datum & Uhrzeit ----------
 
 function applySettings() {
-  $('date').dataset.show = settings.date;
-  $('time').dataset.show = settings.time;
-  for (const key of ['date', 'time', 'groups']) {
+  for (const key of ['date', 'time']) {
+    $(key).dataset.show = settings[key];
     $('settings').querySelector(`[name=${key}][value=${settings[key]}]`).checked = true;
   }
 }
 
 $('settings').onchange = e => {
   settings = { ...settings, [e.target.name]: e.target.value };
-  render();
+  applySettings();
   save();
 };
 
@@ -344,15 +372,16 @@ function paintDraft() {
 }
 
 function openEditor(b, group = b?.group ?? false) {
-  const parent = b ? b.parent : currentGroup()?.id ?? '';
+  const parent = b ? b.parent : currentId();
   draft = { id: b?.id ?? null, group, parent, image: b?.image ?? '', custom: b?.custom ?? false, imageUrl: b?.url ?? null };
   $('editor-title').textContent = group
     ? (b ? 'Gruppe bearbeiten' : 'Neue Gruppe')
     : (b ? 'Lesezeichen bearbeiten' : 'Neues Lesezeichen');
-  const groups = bookmarks.filter(x => x.group);
-  $('f-parent').replaceChildren(new Option('Keine', ''), ...groups.map(g => new Option(g.title, g.id)));
+  // Eine Gruppe kann nicht in sich selbst oder ihren eigenen Untergruppen liegen.
+  const places = groupPaths(group ? b?.id : undefined);
+  $('f-parent').replaceChildren(new Option('Startseite', ''), ...places.map(([path, id]) => new Option(path, id)));
   $('f-parent').value = parent;
-  $('parent-row').hidden = group || !groupsOn() || !groups.length;
+  $('parent-row').hidden = !places.length;
   $('url-row').hidden = $('use-favicon').hidden = group;
   $('open-group').hidden = !group || !b;
   $('f-url').value = b?.url ?? '';
@@ -459,7 +488,7 @@ editor.querySelector('form').addEventListener('submit', e => {
     image: known ? draft.image : '',
     custom: draft.custom && !!draft.image,
     group,
-    parent: group ? '' : $('f-parent').value,
+    parent: $('f-parent').value,
   };
   const autoTitle = !$('f-title').value.trim();
   const i = bookmarks.findIndex(x => x.id === b.id);
@@ -492,15 +521,16 @@ $('delete').onclick = () => {
   editor.close();
   if (i < 0) return;
   const [gone] = bookmarks.splice(i, 1);
-  // Lesezeichen einer gelöschten Gruppe kommen zurück auf die Startseite.
+  // Der Inhalt einer gelöschten Gruppe rutscht eine Ebene höher.
   const freed = gone.group ? childrenOf(gone.id).map(b => b.id) : [];
-  for (const b of bookmarks) if (freed.includes(b.id)) b.parent = '';
+  for (const b of bookmarks) if (freed.includes(b.id)) b.parent = gone.parent;
   render();
   save();
-  toast(`„${gone.title}“ gelöscht.${freed.length ? ' Die Lesezeichen liegen wieder auf der Startseite.' : ''}`, 'Rückgängig', () => {
+  toast(`„${gone.title}“ gelöscht.${freed.length ? ' Der Inhalt liegt jetzt eine Ebene höher.' : ''}`, 'Rückgängig', () => {
     if (bookmarks.some(b => b.id === gone.id)) return;
     bookmarks.splice(i, 0, gone);
-    for (const b of bookmarks) if (freed.includes(b.id) && !b.parent) b.parent = gone.id;
+    for (const b of bookmarks) if (freed.includes(b.id) && b.parent === gone.parent) b.parent = gone.id;
+    if (!groupById(gone.parent)) gone.parent = ''; // Gruppe darüber inzwischen auch gelöscht
     render();
     save();
   });

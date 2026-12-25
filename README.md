@@ -17,7 +17,7 @@ Die Seite nur über HTTPS nutzen, sonst geht das Passwort im Klartext übers Net
 ## Daten
 
 - `data/bookmarks.json`: Lesezeichen in ihrer Reihenfolge
-  (auch Gruppen; `parent` nennt die Gruppe eines Lesezeichens)
+  (auch Gruppen; `parent` nennt die Gruppe, in der ein Eintrag liegt)
 - `data/img/`: Favicons und eigene Bilder
 - `data/auth.php`: Passwort-Hash. Datei löschen, um ein neues Passwort zu setzen; alle Geräte werden abgemeldet.
 
@@ -25,8 +25,8 @@ Für ein Backup den Ordner `data/` sichern. Beim Aktualisieren `data/` nicht üb
 
 ## Gruppen
 
-Über das Zahnrad einschaltbar, ab Werk aus. Gruppen sind Kacheln, die eine eigene Seite öffnen (eine Ebene).
-Beim Ausschalten erscheinen alle Lesezeichen wieder flach auf der Startseite, die Zuordnung bleibt gespeichert.
+Gruppen sind Kacheln, die eine eigene Seite öffnen. Sie lassen sich beliebig tief verschachteln.
+Beim Löschen einer Gruppe rutscht ihr Inhalt eine Ebene höher.
 
 ## Lokal starten
 
