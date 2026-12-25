@@ -69,9 +69,11 @@ Everything is stored in the `data/` folder, which Git ignores:
 - To fetch a title and favicon, your server requests the address you entered. No third-party favicon service is involved.
 - After 10 failed sign-ins, an IP address is blocked for up to 15 minutes.
 
-## Add a language
+## Translations
 
-Copy one of the files in `lang/`, name it after the two-letter language code (e.g. `hr.json`) and translate the values. The keys are the English texts. The language is picked up automatically, and missing texts appear in English.
+Translations are machine-made, corrections are welcome.
+
+To add a language: copy one of the files in `lang/`, name it after the two-letter language code (e.g. `hr.json`) and translate the values. The keys are the English texts. The language is picked up automatically, and missing texts appear in English.
 
 ## Run locally
 
@@ -81,9 +83,13 @@ php -S localhost:8000
 
 PHP's built-in server ignores `.htaccess`, so use it for development only.
 
-## Third-party components
+## License
+
+[MIT](LICENSE)
+
+The following components have their own licenses:
 
 - [SortableJS](https://github.com/SortableJS/Sortable), MIT License
 - [Instrument Sans](https://github.com/Instrument/instrument-sans), SIL Open Font License 1.1
 
-The license texts are in [`assets/licenses/`](assets/licenses/).
+Their license texts are in [`assets/licenses/`](assets/licenses/).
