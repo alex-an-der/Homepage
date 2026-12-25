@@ -14,14 +14,14 @@ function reply(mixed $data, int $status = 200): never
 header('X-Content-Type-Options: nosniff');
 
 if (!is_logged_in()) {
-    reply(['error' => 'Not signed in.'], 401);
+    reply(['error' => t('Not signed in.')], 401);
 }
 
 // Serve an image
 if (isset($_GET['img'])) {
     $name = is_string($_GET['img']) ? $_GET['img'] : '';
     if (!is_image_name($name) || !is_file(IMG_DIR . '/' . $name)) {
-        reply(['error' => 'Image not found.'], 404);
+        reply(['error' => t('Image not found.')], 404);
     }
     header('Content-Type: ' . IMAGE_TYPES[pathinfo($name, PATHINFO_EXTENSION)]);
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox");
@@ -40,28 +40,28 @@ try {
 
     // Custom header: other sites cannot set it without CORS permission.
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'homepage') {
-        reply(['error' => 'Invalid request.'], 400);
+        reply(['error' => t('Invalid request.')], 400);
     }
     $body = (string) file_get_contents('php://input');
 
     if ($action === 'upload') {
         $name = store_image($body);
-        $name !== null ? reply(['image' => $name]) : reply(['error' => 'This image format is not supported.'], 415);
+        $name !== null ? reply(['image' => $name]) : reply(['error' => t('This image format is not supported.')], 415);
     }
 
     $input = json_decode($body, true);
     if (!is_array($input)) {
-        reply(['error' => 'Invalid data.'], 400);
+        reply(['error' => t('Invalid data.')], 400);
     }
 
     if ($action === 'lookup') {
         $url = is_string($input['url'] ?? null) ? $input['url'] : '';
-        is_web_url($url) ? reply(lookup_site($url)) : reply(['error' => 'Invalid address.'], 400);
+        is_web_url($url) ? reply(lookup_site($url)) : reply(['error' => t('Invalid address.')], 400);
     }
 
     if ($action === 'save') {
         if (!is_array($input['bookmarks'] ?? null) || !is_int($input['rev'] ?? null)) {
-            reply(['error' => 'Invalid data.'], 400);
+            reply(['error' => t('Invalid data.')], 400);
         }
         [$status, $store] = with_lock(function () use ($input): array {
             $current = load_store();
@@ -83,8 +83,8 @@ try {
         reply($store, $status);
     }
 
-    reply(['error' => 'Unknown action.'], 404);
+    reply(['error' => t('Unknown action.')], 404);
 } catch (Throwable $e) {
     error_log((string) $e);
-    reply(['error' => $e instanceof RuntimeException ? $e->getMessage() : 'Server error.'], 500);
+    reply(['error' => $e instanceof RuntimeException ? $e->getMessage() : t('Server error.')], 500);
 }

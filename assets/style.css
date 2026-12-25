@@ -233,7 +233,7 @@ input::placeholder { color: var(--muted); opacity: .7; }
 .image-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .image-actions .btn { padding: 0 14px; }
 #image-status { flex-basis: 100%; min-height: 1.3em; color: var(--muted); font-size: .86rem; }
-.actions { display: flex; justify-content: flex-end; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .actions .danger { margin-right: auto; padding-left: 0; }
 
 /* Sign-in */
@@ -249,7 +249,7 @@ input::placeholder { color: var(--muted); opacity: .7; }
   .thumb { width: 52px; height: 52px; }
   .label { margin-top: 12px; font-size: .82rem; }
   dialog { padding: 20px; }
-  .actions .btn { padding-inline: 14px; }
+  .actions .btn { padding-inline: 11px; }
   .actions .danger { padding-left: 0; }
 }
 
@@ -304,3 +304,12 @@ input::placeholder { color: var(--muted); opacity: .7; }
 .folder.blank { display: block; padding: 13px; }
 .up .thumb { color: var(--muted); }
 .btn.wide { width: 100%; margin-bottom: 16px; }
+
+/* Very narrow phones: leave room for longer button texts */
+@media (max-width: 374px) {
+  dialog { padding: 16px 14px; }
+  .actions { gap: 6px; }
+  .bar { gap: 6px; padding: 6px; }
+  .bar .btn, .actions .btn { padding-inline: 10px; font-size: .9rem; }
+  .actions .danger { padding-left: 0; }
+}

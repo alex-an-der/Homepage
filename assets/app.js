@@ -3,6 +3,10 @@
 const $ = id => document.getElementById(id);
 const grid = $('grid');
 const editor = $('editor');
+const texts = JSON.parse($('texts').textContent);
+
+/** Translates an English text and fills in placeholders such as {name}. */
+const t = (text, values = {}) => (texts[text] ?? text).replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
 
 let { rev, settings, bookmarks } = JSON.parse($('store').textContent);
 let editing = false;
@@ -21,7 +25,7 @@ async function api(action, body) {
     return new Promise(() => {});
   }
   const data = await res.json();
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Server error.'), { status: res.status, data });
+  if (!res.ok) throw Object.assign(new Error(data.error || t('Server error.')), { status: res.status, data });
   return data;
 }
 
@@ -44,7 +48,7 @@ function save() {
         toast('Changed on another device. The latest version is loaded, please repeat your last change.');
       } else {
         dirty = true;
-        toast(`Not saved: ${err.status ? err.message : 'no connection.'}`, 'Try again', save);
+        toast(t('Not saved: {reason}', { reason: err.status ? err.message : t('no connection.') }), t('Try again'), save);
       }
     } finally {
       pending--;
@@ -195,7 +199,7 @@ function tile(b) {
   const a = document.createElement('a');
   a.className = 'tile';
   a.href = b.group ? `#g-${b.id}` : b.url;
-  if (b.group) a.setAttribute('aria-label', `Group ${b.title}`);
+  if (b.group) a.setAttribute('aria-label', t('Group {name}', { name: b.title }));
   a.draggable = false;
   const thumb = document.createElement('div');
   thumb.className = 'thumb';
@@ -224,21 +228,21 @@ function render() {
   const items = visible();
   const nodes = items.map(tile);
   if (group) {
-    const target = groupById(group.parent)?.title ?? 'Home';
+    const target = groupById(group.parent)?.title ?? t('Home');
     const up = fixedTile('up', target, goUp);
-    up.firstChild.setAttribute('aria-label', `Up to ${target}`);
+    up.firstChild.setAttribute('aria-label', t('Up to {name}', { name: target }));
     nodes.unshift(up);
   }
   if (editing) {
     nodes.push(
-      fixedTile('add', 'Add bookmark', () => openEditor(null)),
-      fixedTile('newGroup', 'New group', () => openEditor(null, true)),
+      fixedTile('add', t('Add bookmark'), () => openEditor(null)),
+      fixedTile('newGroup', t('New group'), () => openEditor(null, true)),
     );
   }
   grid.replaceChildren(...nodes);
-  document.title = group?.title ?? 'Start page';
+  document.title = group?.title ?? t('Start page');
   $('empty').hidden = editing || items.length > 0;
-  $('empty-text').textContent = group ? 'This group is empty.' : 'No bookmarks yet.';
+  $('empty-text').textContent = group ? t('This group is empty.') : t('No bookmarks yet.');
   $('hint').hidden = !editing || items.length === 0;
 }
 
@@ -268,7 +272,7 @@ function setEditing(on) {
   editing = on;
   document.body.classList.toggle('editing', on);
   $('gear').setAttribute('aria-pressed', on);
-  $('gear').setAttribute('aria-label', on ? 'Stop editing' : 'Edit');
+  $('gear').setAttribute('aria-label', on ? t('Stop editing') : t('Edit'));
   $('bar').hidden = $('settings').hidden = !on;
   sortable.option('disabled', !on);
   render();
@@ -307,7 +311,7 @@ grid.addEventListener('keydown', e => {
 });
 
 function labelTheme() {
-  $('theme').textContent = document.documentElement.dataset.theme === 'light' ? 'Dark' : 'Light';
+  $('theme').textContent = document.documentElement.dataset.theme === 'light' ? t('Dark') : t('Light');
 }
 $('theme').onclick = () => {
   setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
@@ -329,11 +333,12 @@ $('settings').onchange = e => {
   save();
 };
 
-// Format and language of date and time follow the browser, not the English interface.
+// Format and language of date and time follow the browser, even without a translation.
+const locales = navigator.languages;
 const formats = {
-  weekday: new Intl.DateTimeFormat(undefined, { weekday: 'long' }),
-  date: new Intl.DateTimeFormat(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' }),
-  time: new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }),
+  weekday: new Intl.DateTimeFormat(locales, { weekday: 'long' }),
+  date: new Intl.DateTimeFormat(locales, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+  time: new Intl.DateTimeFormat(locales, { timeStyle: 'short' }),
 };
 $('clock').lang = formats.date.resolvedOptions().locale;
 
@@ -381,11 +386,11 @@ function openEditor(b, group = b?.group ?? false) {
   const parent = b ? b.parent : currentId();
   draft = { id: b?.id ?? null, group, parent, image: b?.image ?? '', custom: b?.custom ?? false, imageUrl: b?.url ?? null };
   $('editor-title').textContent = group
-    ? (b ? 'Edit group' : 'New group')
-    : (b ? 'Edit bookmark' : 'New bookmark');
+    ? (b ? t('Edit group') : t('New group'))
+    : (b ? t('Edit bookmark') : t('New bookmark'));
   // A group cannot be placed inside itself or one of its own subgroups.
   const places = groupPaths(group ? b?.id : undefined);
-  $('f-parent').replaceChildren(new Option('Home', ''), ...places.map(([path, id]) => new Option(path, id)));
+  $('f-parent').replaceChildren(new Option(t('Home'), ''), ...places.map(([path, id]) => new Option(path, id)));
   $('f-parent').value = parent;
   $('parent-row').hidden = !places.length;
   $('url-row').hidden = $('use-favicon').hidden = group;
@@ -406,13 +411,13 @@ async function loadFavicon() {
   const d = draft;
   d.custom = false;
   d.imageUrl = url;
-  $('image-status').textContent = 'Fetching favicon …';
+  $('image-status').textContent = t('Fetching favicon …');
   const found = await lookup(url);
   if (draft !== d || d.imageUrl !== url) return; // editor closed or address changed again
   if (!$('f-title').value.trim()) $('f-title').value = found.title.slice(0, 80);
   if (d.custom) return; // custom image chosen in the meantime
   d.image = found.image;
-  $('image-status').textContent = found.image ? '' : 'No favicon found.';
+  $('image-status').textContent = found.image ? '' : t('No favicon found.');
   paintDraft();
 }
 
@@ -445,7 +450,7 @@ $('file').onchange = async () => {
   if (!file) return;
   const d = draft;
   d.custom = true;
-  $('image-status').textContent = 'Uploading image …';
+  $('image-status').textContent = t('Uploading image …');
   try {
     const { image } = await api('upload', await shrink(file));
     if (draft !== d || !d.custom) return;
@@ -455,7 +460,7 @@ $('file').onchange = async () => {
   } catch (err) {
     if (draft !== d) return;
     d.custom = false;
-    $('image-status').textContent = err.status ? err.message : 'Could not load the image.';
+    $('image-status').textContent = err.status ? err.message : t('Could not load the image.');
   }
 };
 
@@ -489,7 +494,7 @@ editor.querySelector('form').addEventListener('submit', e => {
   const known = group || draft.custom || draft.imageUrl === url;
   const b = {
     id: draft.id ?? Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(16).padStart(2, '0')).join(''),
-    title: $('f-title').value.trim() || (group ? 'Group' : hostOf(url)),
+    title: $('f-title').value.trim() || (group ? t('Group') : hostOf(url)),
     url,
     image: known ? draft.image : '',
     custom: draft.custom && !!draft.image,
@@ -532,7 +537,7 @@ $('delete').onclick = () => {
   for (const b of bookmarks) if (freed.includes(b.id)) b.parent = gone.parent;
   render();
   save();
-  toast(`“${gone.title}” deleted.${freed.length ? ' Its contents moved up one level.' : ''}`, 'Undo', () => {
+  toast(t('“{name}” deleted.', { name: gone.title }) + (freed.length ? ` ${t('Its contents moved up one level.')}` : ''), t('Undo'), () => {
     if (bookmarks.some(b => b.id === gone.id)) return;
     bookmarks.splice(i, 0, gone);
     for (const b of bookmarks) if (freed.includes(b.id) && b.parent === gone.parent) b.parent = gone.id;

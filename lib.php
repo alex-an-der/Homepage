@@ -6,6 +6,7 @@ const IMG_DIR    = DATA_DIR . '/img';
 const STORE_FILE = DATA_DIR . '/bookmarks.json';
 const AUTH_FILE  = DATA_DIR . '/auth.php';
 const FAIL_FILE  = DATA_DIR . '/logins.json';
+const LANG_DIR   = __DIR__ . '/lang';
 
 const COOKIE         = 'homepage_login';
 const LOGIN_DAYS     = 180;
@@ -15,6 +16,52 @@ const FAIL_WINDOW    = 900;
 const MAX_IMAGE_SIZE = 2_000_000;
 
 ini_set('display_errors', '0');
+
+// ---------- Language ----------
+
+/** First language from the browser settings that has a file in lang/, otherwise English. */
+function language(): string
+{
+    static $language = null;
+    if ($language !== null) {
+        return $language;
+    }
+    $wanted = [];
+    foreach (explode(',', strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) as $part) {
+        if (preg_match('/^\s*([a-z]{2})(?:-[a-z0-9-]+)?\s*(?:;\s*q=([0-9.]+))?\s*$/', $part, $m)) {
+            $wanted[$m[1]] = max($wanted[$m[1]] ?? 0.0, (float) ($m[2] ?? 1));
+        }
+    }
+    arsort($wanted);
+    foreach (array_filter($wanted) as $code => $quality) {
+        if ($code === 'en' || is_file(LANG_DIR . "/$code.json")) {
+            return $language = $code;
+        }
+    }
+    return $language = 'en';
+}
+
+/** Translations keyed by the English text. Empty for English. */
+function texts(): array
+{
+    static $texts = null;
+    if ($texts === null) {
+        $file = LANG_DIR . '/' . language() . '.json';
+        $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+        $texts = is_array($data) ? $data : [];
+    }
+    return $texts;
+}
+
+/** Translates an English text and fills in placeholders such as {n}. */
+function t(string $text, array $values = []): string
+{
+    $out = texts()[$text] ?? $text;
+    foreach ($values as $key => $value) {
+        $out = str_replace('{' . $key . '}', (string) $value, $out);
+    }
+    return $out;
+}
 
 // ---------- Storage ----------
 
@@ -37,7 +84,7 @@ function write_atomic(string $file, string $content): void
     $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
     if (file_put_contents($tmp, $content) !== strlen($content) || !rename($tmp, $file)) {
         @unlink($tmp);
-        throw new RuntimeException('Could not write the file.');
+        throw new RuntimeException(t('Could not write the file.'));
     }
 }
 
@@ -45,7 +92,7 @@ function with_lock(callable $fn): mixed
 {
     $lock = fopen(DATA_DIR . '/.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX)) {
-        throw new RuntimeException('Storage is locked.');
+        throw new RuntimeException(t('Storage is locked.'));
     }
     try {
         return $fn();
@@ -63,7 +110,7 @@ function load_store(): array
     $data = json_decode((string) file_get_contents(STORE_FILE), true);
     if (!is_array($data) || !is_array($data['bookmarks'] ?? null)) {
         // Do not treat this as empty: the next save would overwrite everything.
-        throw new RuntimeException('data/bookmarks.json is not valid JSON.');
+        throw new RuntimeException(t('data/bookmarks.json is not valid JSON.'));
     }
     return [
         'rev'       => (int) ($data['rev'] ?? 0),
@@ -113,7 +160,7 @@ function clean_bookmarks(array $list): array
         $image = $text('image');
         $out[] = [
             'id'     => $id,
-            'title'  => $text('title') !== '' ? $text('title') : ($group ? 'Group' : (string) parse_url($url, PHP_URL_HOST)),
+            'title'  => $text('title') !== '' ? $text('title') : ($group ? t('Group') : (string) parse_url($url, PHP_URL_HOST)),
             'url'    => $url,
             'image'  => is_image_name($image) ? $image : '',
             'custom' => ($item['custom'] ?? false) === true,
@@ -371,11 +418,11 @@ function try_login(string $password): ?string
         return false;
     });
     if ($blocked) {
-        return 'Too many attempts. Please try again in 15 minutes.';
+        return t('Too many attempts. Please try again in 15 minutes.');
     }
     $config = auth_config();
     if (!password_verify($password, $config['hash'])) {
-        return 'Wrong password.';
+        return t('Wrong password.');
     }
     with_lock(function () use ($ip): void {
         $fails = read_fails();
