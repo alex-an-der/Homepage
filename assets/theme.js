@@ -1,4 +1,4 @@
-// Läuft vor dem ersten Rendern, damit nichts aufblitzt. Standard ist dunkel.
+// Runs before the first render to avoid a flash. Dark is the default.
 (() => {
   const apply = theme => {
     document.documentElement.dataset.theme = theme;

@@ -1,33 +1,84 @@
-# Startseite
+# Homepage
 
-Private Landingpage mit eigenen Lesezeichen. PHP ab 8.0 mit cURL, keine Datenbank, kein Build-Schritt.
+A private start page for your own bookmarks, hosted on your own web space. Plain PHP and JavaScript: no database, no build step, no external services.
+
+![Start page with bookmark tiles and two groups](docs/screenshot.png)
+
+## Features
+
+- **Tiles** with the site's favicon or your own image, sorted by drag and drop or with the arrow keys
+- **Groups** that open like folders on a phone and can be nested
+- **Password protected**, for a single user
+- **Works on phone and desktop**, and can be added to the home screen
+- **Dark and light mode**, remembered per device
+- **Date and time** in the format of your browser, each of them optional
+- **Several devices**: all of them share the same bookmarks, and an outdated page cannot overwrite newer changes
+
+The interface is in English.
+
+## Requirements
+
+- PHP 8.1 or newer with the cURL extension
+- HTTPS
+- Apache with `.htaccess` support, or another web server with the rules below
 
 ## Installation
 
-1. Alle Dateien auf den Webspace laden, auch die versteckten `.htaccess`-Dateien.
-2. Der Ordner `data/` muss für PHP beschreibbar sein.
-3. Die Seite **sofort** aufrufen und ein Passwort festlegen. Bis dahin könnte das jeder tun, der die Adresse kennt.
-4. Prüfen: `https://deine-domain/data/bookmarks.json` muss einen Fehler (403) liefern.
+1. Copy all files to your web space, including the hidden `.htaccess` files:
 
-Die Seite nur über HTTPS nutzen, sonst geht das Passwort im Klartext übers Netz.
+   ```sh
+   git clone https://github.com/alex-an-der/Homepage.git
+   ```
 
-**nginx** ignoriert `.htaccess`. Dort muss `data/` von Hand gesperrt werden:
-`location ^~ /data/ { deny all; }`
+2. Make sure PHP can write to the `data/` folder.
+3. Open the page **right away** and set a password. Until you do, anyone who knows the address could set it.
+4. Check that `https://your-domain.example/data/bookmarks.json` returns an error (403). If it shows anything else, your bookmarks may be readable by everyone.
 
-## Daten
+### nginx
 
-- `data/bookmarks.json`: Lesezeichen in ihrer Reihenfolge
-  (auch Gruppen; `parent` nennt die Gruppe, in der ein Eintrag liegt)
-- `data/img/`: Favicons und eigene Bilder
-- `data/auth.php`: Passwort-Hash. Datei löschen, um ein neues Passwort zu setzen; alle Geräte werden abgemeldet.
+nginx ignores `.htaccess`, so block the private paths yourself. Place this before your PHP rules, and adjust the path if the page is in a subfolder:
 
-Für ein Backup den Ordner `data/` sichern. Beim Aktualisieren `data/` nicht überschreiben.
+```nginx
+location ^~ /data/ { deny all; }
+location ^~ /.git  { deny all; }
+```
 
-## Gruppen
+## Usage
 
-Gruppen sind Kacheln, die eine eigene Seite öffnen. Sie lassen sich beliebig tief verschachteln.
-Beim Löschen einer Gruppe rutscht ihr Inhalt eine Ebene höher.
+Click the gear to edit. You can then add bookmarks and groups, drag tiles to sort them, and click a tile to change it. To move something into a group, click it and choose the group under **Location**.
 
-## Lokal starten
+Deleting a group keeps its contents: they move up one level.
 
-    php -S localhost:8000
+## Your data
+
+Everything is stored in the `data/` folder, which Git ignores:
+
+| Path | Contents |
+| --- | --- |
+| `data/bookmarks.json` | Bookmarks, groups and settings |
+| `data/img/` | Favicons and custom images |
+| `data/auth.php` | Password hash and the key that signs the login cookie |
+
+- **Backup:** copy the `data/` folder.
+- **Update:** run `git pull`, or replace all files except `data/`.
+- **Forgotten password:** delete `data/auth.php`, then open the page right away and set a new one. This signs out all devices.
+
+## Good to know
+
+- To fetch a title and favicon, your server requests the address you entered. No third-party favicon service is involved.
+- After 10 failed sign-ins, an IP address is blocked for up to 15 minutes.
+
+## Run locally
+
+```sh
+php -S localhost:8000
+```
+
+PHP's built-in server ignores `.htaccess`, so use it for development only.
+
+## Third-party components
+
+- [SortableJS](https://github.com/SortableJS/Sortable), MIT License
+- [Instrument Sans](https://github.com/Instrument/instrument-sans), SIL Open Font License 1.1
+
+The license texts are in [`assets/licenses/`](assets/licenses/).

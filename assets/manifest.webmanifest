@@ -1,7 +1,7 @@
 {
-  "name": "Startseite",
-  "short_name": "Startseite",
-  "lang": "de",
+  "name": "Start page",
+  "short_name": "Start page",
+  "lang": "en",
   "start_url": "../",
   "scope": "../",
   "display": "standalone",

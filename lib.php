@@ -16,7 +16,7 @@ const MAX_IMAGE_SIZE = 2_000_000;
 
 ini_set('display_errors', '0');
 
-// ---------- Speicher ----------
+// ---------- Storage ----------
 
 function ensure_dirs(): bool
 {
@@ -31,13 +31,13 @@ function ensure_dirs(): bool
     return is_writable(DATA_DIR) && is_writable(IMG_DIR);
 }
 
-/** Schreibt erst in eine Nebendatei, damit nie eine halbe Datei stehen bleibt. */
+/** Writes to a temporary file first, so a half-written file is never left behind. */
 function write_atomic(string $file, string $content): void
 {
     $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
     if (file_put_contents($tmp, $content) !== strlen($content) || !rename($tmp, $file)) {
         @unlink($tmp);
-        throw new RuntimeException('Datei konnte nicht geschrieben werden.');
+        throw new RuntimeException('Could not write the file.');
     }
 }
 
@@ -45,7 +45,7 @@ function with_lock(callable $fn): mixed
 {
     $lock = fopen(DATA_DIR . '/.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX)) {
-        throw new RuntimeException('Speicher ist gesperrt.');
+        throw new RuntimeException('Storage is locked.');
     }
     try {
         return $fn();
@@ -62,8 +62,8 @@ function load_store(): array
     }
     $data = json_decode((string) file_get_contents(STORE_FILE), true);
     if (!is_array($data) || !is_array($data['bookmarks'] ?? null)) {
-        // Nicht als leer behandeln: sonst würde das nächste Speichern alles überschreiben.
-        throw new RuntimeException('data/bookmarks.json ist kein gültiges JSON.');
+        // Do not treat this as empty: the next save would overwrite everything.
+        throw new RuntimeException('data/bookmarks.json is not valid JSON.');
     }
     return [
         'rev'       => (int) ($data['rev'] ?? 0),
@@ -72,7 +72,7 @@ function load_store(): array
     ];
 }
 
-/** Anzeige von Datum und Uhrzeit: on, off oder pc (nicht am Handy). */
+/** Date and time display: on, off or pc (hidden on phones). */
 function clean_settings(mixed $settings): array
 {
     $out = [];
@@ -84,14 +84,14 @@ function clean_settings(mixed $settings): array
 }
 
 /**
- * Flache Liste aus Lesezeichen und Gruppen. „parent“ nennt die Gruppe, in der ein Eintrag
- * liegt, leer heißt Startseite. Gruppen dürfen beliebig tief verschachtelt sein.
+ * Flat list of bookmarks and groups. "parent" is the ID of the group an item is in,
+ * empty means the home page. Groups can be nested to any depth.
  */
 function clean_bookmarks(array $list): array
 {
     $out = [];
     $ids = [];
-    $parents = []; // Gruppe => Gruppe darüber
+    $parents = []; // group => group above it
     foreach ($list as $item) {
         if (!is_array($item)) {
             continue;
@@ -113,7 +113,7 @@ function clean_bookmarks(array $list): array
         $image = $text('image');
         $out[] = [
             'id'     => $id,
-            'title'  => $text('title') !== '' ? $text('title') : ($group ? 'Gruppe' : (string) parse_url($url, PHP_URL_HOST)),
+            'title'  => $text('title') !== '' ? $text('title') : ($group ? 'Group' : (string) parse_url($url, PHP_URL_HOST)),
             'url'    => $url,
             'image'  => is_image_name($image) ? $image : '',
             'custom' => ($item['custom'] ?? false) === true,
@@ -122,8 +122,8 @@ function clean_bookmarks(array $list): array
         ];
     }
     foreach ($out as &$item) {
-        // Der Weg nach oben muss auf der Startseite enden. Fehlt eine Gruppe oder geht es
-        // im Kreis, kommt der Eintrag auf die Startseite, sonst wäre er unerreichbar.
+        // The way up must end at the home page. If a group is missing or the path loops,
+        // the item moves to the home page; otherwise it would be unreachable.
         $seen = [$item['id']];
         for ($up = $item['parent']; $up !== ''; $up = $parents[$up]) {
             if (!isset($parents[$up]) || in_array($up, $seen, true)) {
@@ -140,7 +140,7 @@ function clean_bookmarks(array $list): array
     return $out;
 }
 
-/** Entfernt Bilder, die kein Lesezeichen mehr nutzt. Frische bleiben (evtl. noch im Editor offen). */
+/** Removes images no longer in use. Recent ones stay, they may belong to an open editor. */
 function prune_images(array $bookmarks): void
 {
     $used = array_flip(array_column($bookmarks, 'image'));
@@ -151,7 +151,7 @@ function prune_images(array $bookmarks): void
     }
 }
 
-// ---------- Bilder ----------
+// ---------- Images ----------
 
 const IMAGE_TYPES = [
     'png'  => 'image/png',
@@ -167,7 +167,7 @@ function is_image_name(string $name): bool
     return preg_match('/^[a-f0-9]{40}\.(png|jpg|gif|webp|ico|svg)$/D', $name) === 1;
 }
 
-/** Erkennt den Typ am Inhalt, nicht am Namen oder Header. */
+/** Detects the type from the content, not from the name or header. */
 function image_type(string $bytes): ?string
 {
     return match (true) {
@@ -222,10 +222,10 @@ function fetch_url(string $url, int $limit, float $deadline): ?array
         CURLOPT_ENCODING        => '',
         CURLOPT_COOKIEFILE      => '',
         CURLOPT_USERAGENT       => 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0',
-        CURLOPT_HTTPHEADER      => ['Accept: text/html,image/*,*/*;q=0.8', 'Accept-Language: de,en;q=0.7'],
+        CURLOPT_HTTPHEADER      => ['Accept: text/html,image/*,*/*;q=0.8', 'Accept-Language: ' . ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en')],
         CURLOPT_WRITEFUNCTION   => function ($ch, string $chunk) use (&$body, $limit): int {
             $body .= $chunk;
-            return strlen($body) > $limit ? 0 : strlen($chunk); // 0 bricht den Download ab
+            return strlen($body) > $limit ? 0 : strlen($chunk); // 0 aborts the download
         },
     ]);
     curl_exec($ch);
@@ -261,7 +261,7 @@ function html_attributes(string $tag): array
     return $out;
 }
 
-/** Holt Seitentitel und das am besten aufgelöste Icon direkt von der Zielseite. */
+/** Fetches the page title and the best icon directly from the target site. */
 function lookup_site(string $url): array
 {
     $deadline = microtime(true) + 14;
@@ -293,7 +293,7 @@ function lookup_site(string $url): array
             } elseif (preg_match('/\.svg($|\?)/i', $a['href']) || ($a['type'] ?? '') === 'image/svg+xml') {
                 $size = 170;
             }
-            // Mehr als 256 px bringt auf der Kachel nichts, kostet aber Ladezeit.
+            // More than 256 px adds nothing on a tile but costs loading time.
             $icons[resolve_url($base, $a['href'])] = $size > 256 ? 100 : $size;
         }
     }
@@ -310,7 +310,7 @@ function lookup_site(string $url): array
     return ['title' => $title, 'image' => ''];
 }
 
-// ---------- Anmeldung ----------
+// ---------- Sign-in ----------
 
 function auth_config(): ?array
 {
@@ -356,11 +356,11 @@ function is_logged_in(): bool
     return (int) $m[1] > time() && hash_equals(hash_hmac('sha256', $m[1], $config['secret']), $m[2]);
 }
 
-/** @return string|null Fehlermeldung oder null bei Erfolg */
+/** @return string|null Error message, or null on success */
 function try_login(string $password): ?string
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-    // Der Versuch zählt vor der Prüfung, damit parallele Anfragen das Limit nicht umgehen.
+    // Count the attempt before checking it, so parallel requests cannot bypass the limit.
     $blocked = with_lock(function () use ($ip): bool {
         $fails = read_fails();
         if (count($fails[$ip] ?? []) >= MAX_FAILS) {
@@ -371,11 +371,11 @@ function try_login(string $password): ?string
         return false;
     });
     if ($blocked) {
-        return 'Zu viele Versuche. Bitte in 15 Minuten noch einmal.';
+        return 'Too many attempts. Please try again in 15 minutes.';
     }
     $config = auth_config();
     if (!password_verify($password, $config['hash'])) {
-        return 'Das Passwort stimmt nicht.';
+        return 'Wrong password.';
     }
     with_lock(function () use ($ip): void {
         $fails = read_fails();

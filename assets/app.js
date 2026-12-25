@@ -21,13 +21,13 @@ async function api(action, body) {
     return new Promise(() => {});
   }
   const data = await res.json();
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Serverfehler.'), { status: res.status, data });
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Server error.'), { status: res.status, data });
   return data;
 }
 
 let queue = Promise.resolve();
-let pending = 0;   // Speichervorgänge in der Warteschlange
-let dirty = false; // letzter Versuch fehlgeschlagen
+let pending = 0;   // saves waiting in the queue
+let dirty = false; // last attempt failed
 
 function save() {
   pending++;
@@ -41,10 +41,10 @@ function save() {
         ({ rev, settings, bookmarks } = err.data);
         dirty = false;
         render();
-        toast('Auf einem anderen Gerät geändert. Der neue Stand ist geladen, bitte die letzte Änderung wiederholen.');
+        toast('Changed on another device. The latest version is loaded, please repeat your last change.');
       } else {
         dirty = true;
-        toast(`Nicht gespeichert: ${err.status ? err.message : 'keine Verbindung.'}`, 'Erneut versuchen', save);
+        toast(`Not saved: ${err.status ? err.message : 'no connection.'}`, 'Try again', save);
       }
     } finally {
       pending--;
@@ -53,7 +53,7 @@ function save() {
   return queue;
 }
 
-// Beim Zurückkehren (z. B. App am Handy) den Stand anderer Geräte übernehmen.
+// When returning (e.g. to the app on a phone), pick up changes from other devices.
 document.addEventListener('visibilitychange', async () => {
   const idle = () => !document.hidden && !editing && !pending && !dirty;
   if (!idle()) return;
@@ -68,21 +68,21 @@ document.addEventListener('visibilitychange', async () => {
 
 window.addEventListener('beforeunload', e => { if (pending || dirty) e.preventDefault(); });
 
-// ---------- Gruppen ----------
+// ---------- Groups ----------
 
 const childrenOf = id => bookmarks.filter(b => b.parent === id);
 const groupById = id => bookmarks.find(b => b.group && b.id === id);
 
-/** Die geöffnete Gruppe steht in der Adresse, damit die Zurück-Taste funktioniert. */
+/** The open group is part of the URL, so the back button works. */
 function currentGroup() {
   return groupById(/^#g-([a-z0-9]+)$/.exec(location.hash)?.[1]);
 }
 
-/** Kennung der aktuellen Seite: Gruppe oder leer für die Startseite. */
+/** ID of the current page: a group, or empty for the home page. */
 const currentId = () => currentGroup()?.id ?? '';
 const visible = () => childrenOf(currentId());
 
-/** Alle Gruppen mit vollem Pfad, in Baumreihenfolge. „skip“ fehlt samt Inhalt. */
+/** All groups with their full path, in tree order. Leaves out "skip" and everything in it. */
 function groupPaths(skip, parent = '', prefix = '') {
   return childrenOf(parent).filter(b => b.group && b.id !== skip).flatMap(g => {
     const path = prefix + g.title;
@@ -90,14 +90,14 @@ function groupPaths(skip, parent = '', prefix = '') {
   });
 }
 
-/** Übernimmt die neue Reihenfolge der sichtbaren Einträge; alle anderen behalten ihren Platz. */
+/** Applies the new order of the visible items; all others keep their place. */
 function reorder(ids) {
   const shown = new Set(ids);
   const next = ids.map(id => bookmarks.find(b => b.id === id));
   bookmarks = bookmarks.map(b => shown.has(b.id) ? next.shift() : b);
 }
 
-const scrolls = {}; // Scrollposition je Seite
+const scrolls = {}; // scroll position per page
 let lastId = currentId();
 
 window.addEventListener('hashchange', () => {
@@ -117,14 +117,14 @@ function openGroup(id) {
   location.hash = `g-${id}`;
 }
 
-/** Eine Ebene nach oben, ohne den Verlauf unnötig zu verlängern. */
+/** Goes up one level without adding to the browser history. */
 function goUp() {
   const { parent } = currentGroup();
   if (history.state?.from === parent) history.back();
   else location.replace(parent ? `#g-${parent}` : '#');
 }
 
-// ---------- Kacheln ----------
+// ---------- Tiles ----------
 
 function hue(text) {
   let h = 0;
@@ -132,7 +132,7 @@ function hue(text) {
   return h;
 }
 
-/** Füllt ein Thumbnail: Bild, sonst Anfangsbuchstabe. */
+/** Fills a thumbnail: the image, or else the first letter. */
 function paintThumb(el, { image, title, url }) {
   const letter = () => {
     const span = document.createElement('span');
@@ -149,7 +149,7 @@ function paintThumb(el, { image, title, url }) {
   img.draggable = glow.draggable = false;
   glow.className = 'glow';
   img.onload = () => {
-    // Winzige Favicons nicht auf volle Größe aufblasen.
+    // Do not blow tiny favicons up to full size.
     if (!image.endsWith('.svg') && img.naturalWidth < 48) img.classList.add('small');
   };
   img.onerror = letter;
@@ -165,7 +165,7 @@ const ICONS = {
 };
 const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 
-/** Gruppe ohne eigenes Bild: die ersten vier Einträge klein, leer ein Ordnersymbol. */
+/** Group without a custom image: its first four items in small, or a folder icon if empty. */
 function paintItem(el, b) {
   if (!b.group || b.image) return paintThumb(el, b);
   const box = document.createElement('span');
@@ -195,7 +195,7 @@ function tile(b) {
   const a = document.createElement('a');
   a.className = 'tile';
   a.href = b.group ? `#g-${b.id}` : b.url;
-  if (b.group) a.setAttribute('aria-label', `Gruppe ${b.title}`);
+  if (b.group) a.setAttribute('aria-label', `Group ${b.title}`);
   a.draggable = false;
   const thumb = document.createElement('div');
   thumb.className = 'thumb';
@@ -208,7 +208,7 @@ function tile(b) {
   return li;
 }
 
-/** Feste Kachel mit Symbol, die sich nicht verschieben lässt. */
+/** Fixed tile with an icon that cannot be moved. */
 function fixedTile(name, label, run) {
   const li = document.createElement('li');
   li.className = `fixed ${name === 'up' ? 'up' : ''}`;
@@ -224,25 +224,25 @@ function render() {
   const items = visible();
   const nodes = items.map(tile);
   if (group) {
-    const target = groupById(group.parent)?.title ?? 'Startseite';
+    const target = groupById(group.parent)?.title ?? 'Home';
     const up = fixedTile('up', target, goUp);
-    up.firstChild.setAttribute('aria-label', `Nach oben: ${target}`);
+    up.firstChild.setAttribute('aria-label', `Up to ${target}`);
     nodes.unshift(up);
   }
   if (editing) {
     nodes.push(
-      fixedTile('add', 'Hinzufügen', () => openEditor(null)),
-      fixedTile('newGroup', 'Neue Gruppe', () => openEditor(null, true)),
+      fixedTile('add', 'Add bookmark', () => openEditor(null)),
+      fixedTile('newGroup', 'New group', () => openEditor(null, true)),
     );
   }
   grid.replaceChildren(...nodes);
-  document.title = group?.title ?? 'Startseite';
+  document.title = group?.title ?? 'Start page';
   $('empty').hidden = editing || items.length > 0;
-  $('empty-text').textContent = group ? 'Diese Gruppe ist noch leer.' : 'Noch keine Lesezeichen.';
+  $('empty-text').textContent = group ? 'This group is empty.' : 'No bookmarks yet.';
   $('hint').hidden = !editing || items.length === 0;
 }
 
-// ---------- Bearbeiten & Sortieren ----------
+// ---------- Editing & sorting ----------
 
 const sortable = Sortable.create(grid, {
   disabled: true,
@@ -251,9 +251,9 @@ const sortable = Sortable.create(grid, {
   preventOnFilter: false,
   animation: 180,
   delay: 160,
-  delayOnTouchOnly: true, // kurz halten zum Ziehen, damit Scrollen am Handy geht
+  delayOnTouchOnly: true, // hold briefly to drag, so scrolling still works on phones
   touchStartThreshold: 6,
-  forceFallback: true,    // gleiches Verhalten auf allen Geräten
+  forceFallback: true,    // same behavior on all devices
   fallbackTolerance: 5,
   onMove: e => !e.related.classList.contains('fixed'),
   onEnd: () => {
@@ -268,7 +268,7 @@ function setEditing(on) {
   editing = on;
   document.body.classList.toggle('editing', on);
   $('gear').setAttribute('aria-pressed', on);
-  $('gear').setAttribute('aria-label', on ? 'Bearbeiten beenden' : 'Bearbeiten');
+  $('gear').setAttribute('aria-label', on ? 'Stop editing' : 'Edit');
   $('bar').hidden = $('settings').hidden = !on;
   sortable.option('disabled', !on);
   render();
@@ -289,7 +289,7 @@ grid.addEventListener('click', e => {
   openEditor(bookmarks.find(b => b.id === li.dataset.id));
 });
 
-// Sortieren per Tastatur
+// Sort with the keyboard
 grid.addEventListener('keydown', e => {
   const li = editing && e.target.closest('li[data-id]');
   const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
@@ -307,14 +307,14 @@ grid.addEventListener('keydown', e => {
 });
 
 function labelTheme() {
-  $('theme').textContent = document.documentElement.dataset.theme === 'light' ? 'Dunkel' : 'Hell';
+  $('theme').textContent = document.documentElement.dataset.theme === 'light' ? 'Dark' : 'Light';
 }
 $('theme').onclick = () => {
   setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
   labelTheme();
 };
 
-// ---------- Einstellungen, Datum & Uhrzeit ----------
+// ---------- Settings, date & time ----------
 
 function applySettings() {
   for (const key of ['date', 'time']) {
@@ -329,30 +329,36 @@ $('settings').onchange = e => {
   save();
 };
 
+// Format and language of date and time follow the browser, not the English interface.
+const formats = {
+  weekday: new Intl.DateTimeFormat(undefined, { weekday: 'long' }),
+  date: new Intl.DateTimeFormat(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+  time: new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }),
+};
+$('clock').lang = formats.date.resolvedOptions().locale;
+
 let clockTimer;
 function tick() {
   const now = new Date();
-  const day = now.toLocaleDateString('de-DE', { weekday: 'long' });
-  const date = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  $('date').textContent = `${day} ${date}`;
-  $('time').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  $('date').textContent = `${formats.weekday.format(now)} ${formats.date.format(now)}`;
+  $('time').textContent = formats.time.format(now);
   clearTimeout(clockTimer);
-  clockTimer = setTimeout(tick, 60000 - now % 60000 + 20); // zur nächsten vollen Minute
+  clockTimer = setTimeout(tick, 60000 - now % 60000 + 20); // at the next full minute
 }
-// Am Handy ruhen Timer im Hintergrund, deshalb beim Zurückkehren sofort nachstellen.
+// Phones pause timers in the background, so update right away when returning.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 window.addEventListener('pageshow', tick);
 
 // ---------- Editor ----------
 
-let draft = null; // { id, group, parent, image, custom, imageUrl } des offenen Editors
+let draft = null; // { id, group, parent, image, custom, imageUrl } of the open editor
 const lookups = new Map();
 
 function lookup(url) {
   if (!lookups.has(url)) {
     const p = api('lookup', { url }).catch(() => ({ title: '', image: '' }));
     lookups.set(url, p);
-    p.then(r => { if (!r.image) lookups.delete(url); }); // Fehlschlag darf wiederholt werden
+    p.then(r => { if (!r.image) lookups.delete(url); }); // a failed lookup may be retried
   }
   return lookups.get(url);
 }
@@ -375,11 +381,11 @@ function openEditor(b, group = b?.group ?? false) {
   const parent = b ? b.parent : currentId();
   draft = { id: b?.id ?? null, group, parent, image: b?.image ?? '', custom: b?.custom ?? false, imageUrl: b?.url ?? null };
   $('editor-title').textContent = group
-    ? (b ? 'Gruppe bearbeiten' : 'Neue Gruppe')
-    : (b ? 'Lesezeichen bearbeiten' : 'Neues Lesezeichen');
-  // Eine Gruppe kann nicht in sich selbst oder ihren eigenen Untergruppen liegen.
+    ? (b ? 'Edit group' : 'New group')
+    : (b ? 'Edit bookmark' : 'New bookmark');
+  // A group cannot be placed inside itself or one of its own subgroups.
   const places = groupPaths(group ? b?.id : undefined);
-  $('f-parent').replaceChildren(new Option('Startseite', ''), ...places.map(([path, id]) => new Option(path, id)));
+  $('f-parent').replaceChildren(new Option('Home', ''), ...places.map(([path, id]) => new Option(path, id)));
   $('f-parent').value = parent;
   $('parent-row').hidden = !places.length;
   $('url-row').hidden = $('use-favicon').hidden = group;
@@ -400,13 +406,13 @@ async function loadFavicon() {
   const d = draft;
   d.custom = false;
   d.imageUrl = url;
-  $('image-status').textContent = 'Favicon wird geholt …';
+  $('image-status').textContent = 'Fetching favicon …';
   const found = await lookup(url);
-  if (draft !== d || d.imageUrl !== url) return; // Editor zu oder Adresse schon wieder geändert
+  if (draft !== d || d.imageUrl !== url) return; // editor closed or address changed again
   if (!$('f-title').value.trim()) $('f-title').value = found.title.slice(0, 80);
-  if (d.custom) return; // inzwischen eigenes Bild gewählt
+  if (d.custom) return; // custom image chosen in the meantime
   d.image = found.image;
-  $('image-status').textContent = found.image ? '' : 'Kein Favicon gefunden.';
+  $('image-status').textContent = found.image ? '' : 'No favicon found.';
   paintDraft();
 }
 
@@ -439,7 +445,7 @@ $('file').onchange = async () => {
   if (!file) return;
   const d = draft;
   d.custom = true;
-  $('image-status').textContent = 'Bild wird geladen …';
+  $('image-status').textContent = 'Uploading image …';
   try {
     const { image } = await api('upload', await shrink(file));
     if (draft !== d || !d.custom) return;
@@ -449,11 +455,11 @@ $('file').onchange = async () => {
   } catch (err) {
     if (draft !== d) return;
     d.custom = false;
-    $('image-status').textContent = err.status ? err.message : 'Bild konnte nicht geladen werden.';
+    $('image-status').textContent = err.status ? err.message : 'Could not load the image.';
   }
 };
 
-/** Verkleinert auf 256 px, damit Handyfotos klein bleiben und jedes Format als PNG/WebP ankommt. */
+/** Shrinks to 256 px, so phone photos stay small and every format arrives as PNG or WebP. */
 async function shrink(file) {
   const src = URL.createObjectURL(file);
   try {
@@ -467,7 +473,7 @@ async function shrink(file) {
     canvas.height = Math.max(1, Math.round(h * scale));
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
     return await new Promise((ok, fail) =>
-      canvas.toBlob(b => b ? ok(b) : fail(new Error('Bild')), 'image/webp', 0.9));
+      canvas.toBlob(b => b ? ok(b) : fail(new Error('image')), 'image/webp', 0.9));
   } finally {
     URL.revokeObjectURL(src);
   }
@@ -483,7 +489,7 @@ editor.querySelector('form').addEventListener('submit', e => {
   const known = group || draft.custom || draft.imageUrl === url;
   const b = {
     id: draft.id ?? Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(16).padStart(2, '0')).join(''),
-    title: $('f-title').value.trim() || (group ? 'Gruppe' : hostOf(url)),
+    title: $('f-title').value.trim() || (group ? 'Group' : hostOf(url)),
     url,
     image: known ? draft.image : '',
     custom: draft.custom && !!draft.image,
@@ -499,7 +505,7 @@ editor.querySelector('form').addEventListener('submit', e => {
   if (!group && !b.image) completeLater(b, autoTitle);
 });
 
-/** Favicon war beim Speichern noch nicht da: nachtragen, sobald es kommt. */
+/** The favicon was not there yet when saving: add it as soon as it arrives. */
 async function completeLater({ id, url, title }, autoTitle) {
   const found = await lookup(url);
   await queue;
@@ -509,7 +515,7 @@ async function completeLater({ id, url, title }, autoTitle) {
   if (!found.image && newTitle === b.title) return;
   b.image = found.image;
   b.title = newTitle;
-  // Auf der Seite liegt die Kachel selbst oder ihre Gruppe, deren Vorschau das Icon zeigt.
+  // The page shows either the tile itself or its group, whose preview contains the icon.
   const shown = visible().find(x => x.id === id || x.id === b.parent);
   const li = shown && grid.querySelector(`li[data-id="${shown.id}"]`);
   if (li && !Sortable.dragged) li.replaceWith(tile(shown));
@@ -521,16 +527,16 @@ $('delete').onclick = () => {
   editor.close();
   if (i < 0) return;
   const [gone] = bookmarks.splice(i, 1);
-  // Der Inhalt einer gelöschten Gruppe rutscht eine Ebene höher.
+  // The contents of a deleted group move up one level.
   const freed = gone.group ? childrenOf(gone.id).map(b => b.id) : [];
   for (const b of bookmarks) if (freed.includes(b.id)) b.parent = gone.parent;
   render();
   save();
-  toast(`„${gone.title}“ gelöscht.${freed.length ? ' Der Inhalt liegt jetzt eine Ebene höher.' : ''}`, 'Rückgängig', () => {
+  toast(`“${gone.title}” deleted.${freed.length ? ' Its contents moved up one level.' : ''}`, 'Undo', () => {
     if (bookmarks.some(b => b.id === gone.id)) return;
     bookmarks.splice(i, 0, gone);
     for (const b of bookmarks) if (freed.includes(b.id) && b.parent === gone.parent) b.parent = gone.id;
-    if (!groupById(gone.parent)) gone.parent = ''; // Gruppe darüber inzwischen auch gelöscht
+    if (!groupById(gone.parent)) gone.parent = ''; // the group above was deleted in the meantime
     render();
     save();
   });
@@ -538,7 +544,7 @@ $('delete').onclick = () => {
 $('cancel').onclick = () => editor.close();
 editor.addEventListener('close', () => { draft = null; });
 
-// ---------- Hinweise ----------
+// ---------- Messages ----------
 
 let toastTimer;
 function toast(message, action, run) {
