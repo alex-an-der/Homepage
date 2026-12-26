@@ -265,14 +265,14 @@ function render() {
   }
   if (editing) {
     nodes.push(
-      fixedTile('add', t('Add bookmark'), () => openEditor(null)),
+      fixedTile('add', t('Add link'), () => openEditor(null)),
       fixedTile('newGroup', t('New group'), () => openEditor(null, true)),
     );
   }
   grid.replaceChildren(...nodes);
   document.title = group?.title ?? t('Start page');
   $('empty').hidden = editing || items.length > 0;
-  $('empty-text').textContent = group ? t('This group is empty.') : t('No bookmarks yet.');
+  $('empty-text').textContent = group ? t('This group is empty.') : t('No links yet.');
   $('hint').hidden = !editing || items.length === 0;
 }
 
@@ -420,7 +420,7 @@ function openEditor(b, group = b?.group ?? false) {
   draft = { id: b?.id ?? null, group, parent, image: b?.image ?? '', custom: b?.custom ?? false, imageUrl: b?.url ?? null };
   $('editor-title').textContent = group
     ? (b ? t('Edit group') : t('New group'))
-    : (b ? t('Edit bookmark') : t('New bookmark'));
+    : (b ? t('Edit link') : t('New link'));
   // A group cannot be placed inside itself or one of its own subgroups.
   const places = groupPaths(group ? b?.id : undefined);
   $('f-parent').replaceChildren(new Option(t('Home'), ''), ...places.map(([path, id]) => new Option(path, id)));
@@ -643,7 +643,7 @@ $('backup-file').onchange = async () => {
   if (!file) return;
   const backup = await readBackup(file);
   if (!backup) return toast(t('This file is not a valid backup.'));
-  if (bookmarks.length && !confirm(t('This replaces all current bookmarks and groups. Continue?'))) return;
+  if (bookmarks.length && !confirm(t('This replaces all current links and groups. Continue?'))) return;
 
   $('import').disabled = true;
   pending++;

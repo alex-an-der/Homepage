@@ -1,8 +1,10 @@
 # Homepage
 
-A private start page for your own bookmarks, hosted on your own web space. Plain PHP and JavaScript: no database, no build step, no external services.
+**Build your own start page.** All the links that matter to you, laid out as tiles, like the apps on your phone. Add new tiles right on the page, drag them where you want them and put them into groups. No coding needed.
 
-![Start page with bookmark tiles and two groups](docs/screenshot.png)
+Your start page lives on your own web space, protected by a password, so you get the same tiles on your phone and your PC. All it needs is PHP, no database.
+
+![Start page with tiles and two groups](docs/screenshot.png)
 
 ## Features
 
@@ -13,7 +15,7 @@ A private start page for your own bookmarks, hosted on your own web space. Plain
 - **Dark and light mode**, remembered per device
 - **Date and time** in the format of your browser, each of them optional
 - **Backup** of everything in a single file, with export and import
-- **Several devices**: all of them share the same bookmarks, and an outdated page cannot overwrite newer changes
+- **Several devices**: all of them share the same links, and an outdated page cannot overwrite newer changes
 - **18 languages**, chosen from your browser settings: Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hungarian, Italian, Norwegian, Polish, Portuguese, Romanian, Spanish, Swedish, Turkish and Ukrainian
 
 ## Requirements
@@ -32,7 +34,7 @@ A private start page for your own bookmarks, hosted on your own web space. Plain
 
 2. Make sure PHP can write to the `data/` folder.
 3. Open the page **right away** and set a password. Until you do, anyone who knows the address could set it.
-4. Check that `https://your-domain.example/data/bookmarks.json` returns an error (403). If it shows anything else, your bookmarks may be readable by everyone.
+4. Check that `https://your-domain.example/data/bookmarks.json` returns an error (403). If it shows anything else, your links may be readable by everyone.
 
 ### nginx
 
@@ -45,7 +47,7 @@ location ^~ /.git  { deny all; }
 
 ## Usage
 
-Click the gear to edit. You can then add bookmarks and groups, drag tiles to sort them, and click a tile to change it. To move something into a group, click it and choose the group under **Location**.
+Click the gear to edit. You can then add links and groups, drag tiles to sort them, and click a tile to change it. To move something into a group, click it and choose the group under **Location**.
 
 Deleting a group keeps its contents: they move up one level.
 
@@ -55,11 +57,11 @@ Everything is stored in the `data/` folder, which Git ignores:
 
 | Path | Contents |
 | --- | --- |
-| `data/bookmarks.json` | Bookmarks, groups and settings |
+| `data/bookmarks.json` | Links, groups and settings |
 | `data/img/` | Favicons and custom images |
 | `data/auth.php` | Password hash and the key that signs the login cookie |
 
-- **Backup:** click the gear, then **Export**. The file contains your bookmarks, groups, settings and images, but not your password. It is not encrypted. **Import** replaces everything with the contents of such a file. Alternatively, copy the `data/` folder.
+- **Backup:** click the gear, then **Export**. The file contains your links, groups, settings and images, but not your password. It is not encrypted. **Import** replaces everything with the contents of such a file. Alternatively, copy the `data/` folder.
 - **New server:** install the page, set a password and import your backup.
 - **Update:** run `git pull`, or replace all files except `data/`.
 - **Forgotten password:** reset it on the server, in the folder of the page:
@@ -68,7 +70,7 @@ Everything is stored in the `data/` folder, which Git ignores:
   rm data/auth.php
   ```
 
-  Then open the page **right away** and set a new password. Until you do, anyone who knows the address could set one. All devices are signed out, your bookmarks are kept.
+  Then open the page **right away** and set a new password. Until you do, anyone who knows the address could set one. All devices are signed out, your links are kept.
 
 ## Security: how signing in works
 

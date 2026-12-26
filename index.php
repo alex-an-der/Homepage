@@ -75,7 +75,7 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
 <body class="gate">
 <main class="gate-box">
   <h1><?= $t($setup ? 'Set a password' : 'Sign in') ?></h1>
-  <?php if ($setup): ?><p><?= $t('It protects your bookmarks. At least {n} characters.', ['n' => MIN_PASSWORD]) ?></p><?php endif ?>
+  <?php if ($setup): ?><p><?= $t('It protects your links. At least {n} characters.', ['n' => MIN_PASSWORD]) ?></p><?php endif ?>
   <form method="post" action="./">
     <input type="text" name="username" value="homepage" autocomplete="username" hidden>
     <label><?= $t('Password') ?>
@@ -130,7 +130,7 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
   <ul id="grid" class="grid"></ul>
   <div id="empty" class="empty" hidden>
     <p id="empty-text"></p>
-    <button id="first" class="btn primary"><?= $t('Add bookmark') ?></button>
+    <button id="first" class="btn primary"><?= $t('Add link') ?></button>
   </div>
 </main>
 
