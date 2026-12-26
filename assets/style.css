@@ -278,7 +278,7 @@ input::placeholder { color: var(--muted); opacity: .7; }
 #time { color: var(--muted); font-weight: 500; }
 [data-show=off] { display: none; }
 .top { column-gap: 0; }
-#theme { margin: 0 0 0 auto; }
+#gear { margin: 0 0 0 auto; }
 /* The icon shows what a click switches to */
 [data-theme=dark] .moon, [data-theme=light] .sun { display: none; }
 /* Phone = touch and one short side; also covers landscape */
