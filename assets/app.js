@@ -311,7 +311,9 @@ grid.addEventListener('keydown', e => {
 });
 
 function labelTheme() {
-  $('theme').textContent = document.documentElement.dataset.theme === 'light' ? t('Dark') : t('Light');
+  const label = document.documentElement.dataset.theme === 'light' ? t('Dark') : t('Light');
+  $('theme').setAttribute('aria-label', label);
+  $('theme').title = label;
 }
 $('theme').onclick = () => {
   setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');

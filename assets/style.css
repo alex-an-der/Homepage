@@ -84,7 +84,7 @@ button { cursor: pointer; }
   background: none;
   color: var(--muted);
 }
-.icon-btn svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.icon-btn svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
 .icon-btn[aria-pressed=true] { color: var(--accent); }
 .icon-btn[aria-pressed=true] svg { transform: rotate(60deg); }
 
@@ -277,7 +277,10 @@ input::placeholder { color: var(--muted); opacity: .7; }
 #clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6em; font-variant-numeric: tabular-nums; }
 #time { color: var(--muted); font-weight: 500; }
 [data-show=off] { display: none; }
-.icon-btn { margin-left: auto; }
+.top { column-gap: 0; }
+#theme { margin: 0 0 0 auto; }
+/* The icon shows what a click switches to */
+[data-theme=dark] .moon, [data-theme=light] .sun { display: none; }
 /* Phone = touch and one short side; also covers landscape */
 @media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 600px) {
   [data-show=pc] { display: none; }
