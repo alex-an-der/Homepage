@@ -136,6 +136,35 @@ function hue(text) {
   return h;
 }
 
+const tones = new Map(); // image name => 'dark', 'light' or ''
+
+/** Tells whether an icon is almost entirely dark or light, and so hard to see on a tile like that. */
+function toneOf(name, img) {
+  if (tones.has(name)) return tones.get(name);
+  let tone = '';
+  try {
+    const size = 32;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(img, 0, 0, size, size);
+    const { data } = context.getImageData(0, 0, size, size);
+    const linear = value => (value / 255) ** 2.2;
+    let seen = 0, dark = 0, light = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue; // transparent
+      const brightness = 0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]);
+      seen++;
+      if (brightness < 0.07) dark++;
+      if (brightness > 0.6) light++;
+    }
+    if (seen && dark / seen > 0.9) tone = 'dark';
+    if (seen && light / seen > 0.9) tone = 'light';
+  } catch {} // cannot be read: show it as it is
+  tones.set(name, tone);
+  return tone;
+}
+
 /** Fills a thumbnail: the image, or else the first letter. */
 function paintThumb(el, { image, title, url }) {
   const letter = () => {
@@ -155,6 +184,7 @@ function paintThumb(el, { image, title, url }) {
   img.onload = () => {
     // Do not blow tiny favicons up to full size.
     if (!image.endsWith('.svg') && img.naturalWidth < 48) img.classList.add('small');
+    img.dataset.tone = toneOf(image, img);
   };
   img.onerror = letter;
   img.src = glow.src = src;
