@@ -62,7 +62,13 @@ Everything is stored in the `data/` folder, which Git ignores:
 - **Backup:** click the gear, then **Export**. The file contains your bookmarks, groups, settings and images, but not your password. It is not encrypted. **Import** replaces everything with the contents of such a file. Alternatively, copy the `data/` folder.
 - **New server:** install the page, set a password and import your backup.
 - **Update:** run `git pull`, or replace all files except `data/`.
-- **Forgotten password:** delete `data/auth.php`, then open the page right away and set a new one. This signs out all devices.
+- **Forgotten password:** reset it on the server, in the folder of the page:
+
+  ```sh
+  rm data/auth.php
+  ```
+
+  Then open the page **right away** and set a new password. Until you do, anyone who knows the address could set one. All devices are signed out, your bookmarks are kept.
 
 ## Security: how signing in works
 
