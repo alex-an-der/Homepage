@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Dit bestand is geen geldige back-up.",
   "Importing backup …": "Back-up importeren…",
   "Backup imported.": "Back-up geïmporteerd.",
-  "Export failed.": "Exporteren mislukt."
+  "Export failed.": "Exporteren mislukt.",
+  "Change password": "Wachtwoord wijzigen",
+  "Current password": "Huidig wachtwoord",
+  "New password": "Nieuw wachtwoord",
+  "Password changed. All other devices are signed out.": "Wachtwoord gewijzigd. Alle andere apparaten zijn uitgelogd."
 }

@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Цей файл не є дійсною резервною копією.",
   "Importing backup …": "Імпорт резервної копії…",
   "Backup imported.": "Резервну копію імпортовано.",
-  "Export failed.": "Не вдалося експортувати."
+  "Export failed.": "Не вдалося експортувати.",
+  "Change password": "Змінити пароль",
+  "Current password": "Поточний пароль",
+  "New password": "Новий пароль",
+  "Password changed. All other devices are signed out.": "Пароль змінено. На всіх інших пристроях виконано вихід."
 }

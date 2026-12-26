@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Bu dosya geçerli bir yedek değil.",
   "Importing backup …": "Yedek içe aktarılıyor…",
   "Backup imported.": "Yedek içe aktarıldı.",
-  "Export failed.": "Dışa aktarılamadı."
+  "Export failed.": "Dışa aktarılamadı.",
+  "Change password": "Parolayı değiştir",
+  "Current password": "Mevcut parola",
+  "New password": "Yeni parola",
+  "Password changed. All other devices are signed out.": "Parola değiştirildi. Diğer tüm cihazlarda oturum kapatıldı."
 }

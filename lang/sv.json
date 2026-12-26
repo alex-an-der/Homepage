@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Filen är inte en giltig säkerhetskopia.",
   "Importing backup …": "Importerar säkerhetskopia…",
   "Backup imported.": "Säkerhetskopian har importerats.",
-  "Export failed.": "Exporten misslyckades."
+  "Export failed.": "Exporten misslyckades.",
+  "Change password": "Byt lösenord",
+  "Current password": "Nuvarande lösenord",
+  "New password": "Nytt lösenord",
+  "Password changed. All other devices are signed out.": "Lösenordet har ändrats. Alla andra enheter är utloggade."
 }

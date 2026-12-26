@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Tento soubor není platná záloha.",
   "Importing backup …": "Import zálohy…",
   "Backup imported.": "Záloha byla importována.",
-  "Export failed.": "Export se nezdařil."
+  "Export failed.": "Export se nezdařil.",
+  "Change password": "Změnit heslo",
+  "Current password": "Současné heslo",
+  "New password": "Nové heslo",
+  "Password changed. All other devices are signed out.": "Heslo změněno. Všechna ostatní zařízení byla odhlášena."
 }

@@ -677,6 +677,40 @@ $('backup-file').onchange = async () => {
   }
 };
 
+// ---------- Password ----------
+
+const passwordDialog = $('password-dialog');
+const passwordForm = passwordDialog.querySelector('form');
+
+$('change-password').onclick = () => passwordDialog.showModal();
+$('password-cancel').onclick = () => passwordDialog.close();
+passwordDialog.addEventListener('close', () => {
+  passwordForm.reset();
+  $('password-error').hidden = true;
+});
+
+passwordForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = { current: $('p-current').value, new: $('p-new').value, repeat: $('p-repeat').value };
+  $('password-error').hidden = true;
+  $('password-save').disabled = true;
+  pending++;
+  // Wait for running saves, because the old login cookie stops working.
+  const request = queue.then(() => api('password', body));
+  queue = request.catch(() => {});
+  try {
+    await request;
+    passwordDialog.close();
+    toast(t('Password changed. All other devices are signed out.'));
+  } catch (err) {
+    $('password-error').textContent = err.status ? err.message : t('Not saved: {reason}', { reason: t('no connection.') });
+    $('password-error').hidden = false;
+  } finally {
+    pending--;
+    $('password-save').disabled = false;
+  }
+});
+
 // ---------- Messages ----------
 
 let toastTimer;

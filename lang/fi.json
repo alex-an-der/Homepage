@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Tämä tiedosto ei ole kelvollinen varmuuskopio.",
   "Importing backup …": "Tuodaan varmuuskopiota…",
   "Backup imported.": "Varmuuskopio tuotu.",
-  "Export failed.": "Vienti epäonnistui."
+  "Export failed.": "Vienti epäonnistui.",
+  "Change password": "Vaihda salasana",
+  "Current password": "Nykyinen salasana",
+  "New password": "Uusi salasana",
+  "Password changed. All other devices are signed out.": "Salasana vaihdettu. Kaikki muut laitteet on kirjattu ulos."
 }

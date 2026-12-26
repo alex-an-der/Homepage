@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Acest fișier nu este o copie de rezervă validă.",
   "Importing backup …": "Se importă copia de rezervă…",
   "Backup imported.": "Copia de rezervă a fost importată.",
-  "Export failed.": "Exportul a eșuat."
+  "Export failed.": "Exportul a eșuat.",
+  "Change password": "Schimbați parola",
+  "Current password": "Parola actuală",
+  "New password": "Parola nouă",
+  "Password changed. All other devices are signed out.": "Parola a fost schimbată. Toate celelalte dispozitive au fost deconectate."
 }

@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Ez a fájl nem érvényes biztonsági mentés.",
   "Importing backup …": "Biztonsági mentés importálása…",
   "Backup imported.": "A biztonsági mentés importálva.",
-  "Export failed.": "Az exportálás nem sikerült."
+  "Export failed.": "Az exportálás nem sikerült.",
+  "Change password": "Jelszó módosítása",
+  "Current password": "Jelenlegi jelszó",
+  "New password": "Új jelszó",
+  "Password changed. All other devices are signed out.": "A jelszó megváltozott. Minden más eszköz ki lett jelentkeztetve."
 }

@@ -59,6 +59,16 @@ try {
         is_web_url($url) ? reply(lookup_site($url)) : reply(['error' => t('Invalid address.')], 400);
     }
 
+    if ($action === 'password') {
+        $text = fn(string $key): string => is_string($input[$key] ?? null) ? $input[$key] : '';
+        $error = check_new_password($text('new'), $text('repeat')) ?? check_password($text('current'));
+        if ($error !== null) {
+            reply(['error' => $error], 403); // not 401: this device is still signed in
+        }
+        set_password($text('new'));
+        reply(['ok' => true]);
+    }
+
     if ($action === 'save') {
         if (!is_array($input['bookmarks'] ?? null) || !is_int($input['rev'] ?? null)) {
             reply(['error' => t('Invalid data.')], 400);

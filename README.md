@@ -64,6 +64,16 @@ Everything is stored in the `data/` folder, which Git ignores:
 - **Update:** run `git pull`, or replace all files except `data/`.
 - **Forgotten password:** delete `data/auth.php`, then open the page right away and set a new one. This signs out all devices.
 
+## Security: how signing in works
+
+1. **You set one password** when you open the page for the first time. The server stores only a hash of it, never the password itself. A hash can be used to check a password, but not to read it.
+2. **You sign in once on each device.** The server hashes what you typed and compares it with the stored hash.
+3. **If it matches, your browser gets a cookie.** It contains an expiry date and a signature that only your server can create, but not your password.
+4. **From then on, the cookie is your key.** The server checks the signature and the date on every request. If someone changes the cookie, the signature no longer fits and it is rejected.
+5. **After 180 days the cookie expires**, and you sign in again on that device. Signing out deletes it right away.
+
+Lost a device? Click the gear, then **Change password**. All other devices are signed out immediately.
+
 ## Good to know
 
 - To fetch a title and favicon, your server requests the address you entered. No third-party favicon service is involved.

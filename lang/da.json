@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Filen er ikke en gyldig backup.",
   "Importing backup …": "Importerer backup…",
   "Backup imported.": "Backup importeret.",
-  "Export failed.": "Eksporten mislykkedes."
+  "Export failed.": "Eksporten mislykkedes.",
+  "Change password": "Skift adgangskode",
+  "Current password": "Nuværende adgangskode",
+  "New password": "Ny adgangskode",
+  "Password changed. All other devices are signed out.": "Adgangskoden er ændret. Alle andre enheder er logget ud."
 }

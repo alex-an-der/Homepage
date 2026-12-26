@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Este arquivo não é um backup válido.",
   "Importing backup …": "Importando backup…",
   "Backup imported.": "Backup importado.",
-  "Export failed.": "Falha ao exportar."
+  "Export failed.": "Falha ao exportar.",
+  "Change password": "Alterar a senha",
+  "Current password": "Senha atual",
+  "New password": "Nova senha",
+  "Password changed. All other devices are signed out.": "Senha alterada. Todos os outros dispositivos foram desconectados."
 }

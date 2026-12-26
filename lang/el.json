@@ -76,5 +76,9 @@
   "This file is not a valid backup.": "Αυτό το αρχείο δεν είναι έγκυρο αντίγραφο ασφαλείας.",
   "Importing backup …": "Εισαγωγή αντιγράφου ασφαλείας…",
   "Backup imported.": "Το αντίγραφο ασφαλείας εισήχθη.",
-  "Export failed.": "Η εξαγωγή απέτυχε."
+  "Export failed.": "Η εξαγωγή απέτυχε.",
+  "Change password": "Αλλαγή κωδικού",
+  "Current password": "Τρέχων κωδικός",
+  "New password": "Νέος κωδικός",
+  "Password changed. All other devices are signed out.": "Ο κωδικός άλλαξε. Όλες οι άλλες συσκευές αποσυνδέθηκαν."
 }

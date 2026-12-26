@@ -24,13 +24,15 @@ try {
         if (isset($_POST['logout'])) {
             send_cookie(null);
         } elseif (!$setup) {
-            $error = try_login($password);
-        } elseif (strlen($password) < MIN_PASSWORD) {
-            $error = t('Please use at least {n} characters.', ['n' => MIN_PASSWORD]);
-        } elseif ($password !== ($_POST['repeat'] ?? '')) {
-            $error = t('The passwords do not match.');
+            $error = check_password($password);
+            if ($error === null) {
+                send_cookie(auth_config());
+            }
         } else {
-            set_password($password);
+            $error = check_new_password($password, $_POST['repeat'] ?? null);
+            if ($error === null) {
+                set_password($password);
+            }
         }
         if ($error === null) {
             header('Location: ./', true, 303);
@@ -122,6 +124,7 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
       </div>
       <input id="backup-file" type="file" accept=".json,application/json" hidden>
     </fieldset>
+    <button type="button" id="change-password" class="btn"><?= $t('Change password') ?></button>
   </div>
   <p id="hint" class="hint" hidden><span class="mouse"><?= $t('Drag to sort, click to edit.') ?></span><span class="touch"><?= $t('Hold and drag to sort, tap to edit.') ?></span></p>
   <ul id="grid" class="grid"></ul>
@@ -164,6 +167,27 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
       <button type="button" id="delete" class="btn danger"><?= $t('Delete') ?></button>
       <button type="button" id="cancel" class="btn"><?= $t('Cancel') ?></button>
       <button type="submit" class="btn primary"><?= $t('Save') ?></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="password-dialog" aria-labelledby="password-title">
+  <form method="dialog">
+    <h2 id="password-title"><?= $t('Change password') ?></h2>
+    <input type="text" name="username" value="homepage" autocomplete="username" hidden>
+    <label><?= $t('Current password') ?>
+      <input id="p-current" type="password" required autofocus autocomplete="current-password">
+    </label>
+    <label><?= $t('New password') ?>
+      <input id="p-new" type="password" required autocomplete="new-password">
+    </label>
+    <label><?= $t('Repeat password') ?>
+      <input id="p-repeat" type="password" required autocomplete="new-password">
+    </label>
+    <p id="password-error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" id="password-cancel" class="btn"><?= $t('Cancel') ?></button>
+      <button type="submit" id="password-save" class="btn primary"><?= $t('Save') ?></button>
     </div>
   </form>
 </dialog>

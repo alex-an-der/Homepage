@@ -375,6 +375,7 @@ function auth_config(): ?array
     return is_file(AUTH_FILE) ? require AUTH_FILE : null;
 }
 
+/** Also creates a new signing key, which signs out all other devices. */
 function set_password(string $password): void
 {
     $config = ['hash' => password_hash($password, PASSWORD_DEFAULT), 'secret' => bin2hex(random_bytes(32))];
@@ -414,8 +415,20 @@ function is_logged_in(): bool
     return (int) $m[1] > time() && hash_equals(hash_hmac('sha256', $m[1], $config['secret']), $m[2]);
 }
 
-/** @return string|null Error message, or null on success */
-function try_login(string $password): ?string
+/** @return string|null Error message, or null if the new password can be used */
+function check_new_password(string $password, mixed $repeat): ?string
+{
+    if (strlen($password) < MIN_PASSWORD) {
+        return t('Please use at least {n} characters.', ['n' => MIN_PASSWORD]);
+    }
+    return $password === $repeat ? null : t('The passwords do not match.');
+}
+
+/**
+ * Checks the password and limits the number of attempts.
+ * @return string|null Error message, or null if it is correct
+ */
+function check_password(string $password): ?string
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
     // Count the attempt before checking it, so parallel requests cannot bypass the limit.
@@ -431,8 +444,7 @@ function try_login(string $password): ?string
     if ($blocked) {
         return t('Too many attempts. Please try again in 15 minutes.');
     }
-    $config = auth_config();
-    if (!password_verify($password, $config['hash'])) {
+    if (!password_verify($password, auth_config()['hash'])) {
         return t('Wrong password.');
     }
     with_lock(function () use ($ip): void {
@@ -440,7 +452,6 @@ function try_login(string $password): ?string
         unset($fails[$ip]);
         write_atomic(FAIL_FILE, json_encode($fails ?: new stdClass()));
     });
-    send_cookie($config);
     return null;
 }
 
