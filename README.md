@@ -1,5 +1,7 @@
 # Homepage
 
+**English** | [Deutsch](README.de.md)
+
 **Build your own start page.** All the links that matter to you, laid out as tiles, like the apps on your phone. Add new tiles right on the page, drag them where you want them and put them into groups. No coding needed.
 
 Your start page lives on your own web space, protected by a password, so you get the same tiles on your phone and your PC. All it needs is PHP, no database.
