@@ -63,7 +63,7 @@ Alle Daten liegen im Ordner `data/`. Git lässt ihn unberührt.
 | `data/img/` | Favicons und eigene Bilder |
 | `data/auth.php` | Passwort-Hash und Schlüssel für das Anmelde-Cookie |
 
-- **Backup:** Klicke auf das Zahnrad und dann auf **Exportieren**. Du bekommst eine Datei mit allen Links, Gruppen, Einstellungen und Bildern. Dein Passwort ist nicht dabei, die Datei selbst ist aber unverschlüsselt. Mit **Importieren** spielst du sie wieder ein, dabei wird der bisherige Stand ersetzt. Du kannst stattdessen auch den Ordner `data/` kopieren.
+- **Backup:** Klicke auf das Zahnrad und dann auf **Exportieren**. Du bekommst eine einzige JSON-Datei mit allen Links, Gruppen, Einstellungen und Bildern (als Base64 eingebettet). Dein Passwort ist nicht dabei, die Datei selbst ist aber unverschlüsselt. Mit **Importieren** spielst du sie wieder ein, dabei wird der bisherige Stand ersetzt. Du kannst stattdessen auch den Ordner `data/` kopieren.
 - **Umzug auf einen neuen Server:** Installiere die Seite dort, lege ein Passwort fest und importiere dein Backup.
 - **Update:** Führe `git pull` aus. Ohne Git ersetzt du alle Dateien außer dem Ordner `data/`.
 - **Passwort vergessen:** Lösche auf dem Server im Ordner der Seite diese Datei:

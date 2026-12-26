@@ -63,7 +63,7 @@ Everything is stored in the `data/` folder, which Git ignores:
 | `data/img/` | Favicons and custom images |
 | `data/auth.php` | Password hash and the key that signs the login cookie |
 
-- **Backup:** click the gear, then **Export**. The file contains your links, groups, settings and images, but not your password. It is not encrypted. **Import** replaces everything with the contents of such a file. Alternatively, copy the `data/` folder.
+- **Backup:** click the gear, then **Export**. This single JSON file contains your links, groups, settings and images (embedded as Base64), but not your password. It is not encrypted. **Import** replaces everything with the contents of such a file. Alternatively, copy the `data/` folder.
 - **New server:** install the page, set a password and import your backup.
 - **Update:** run `git pull`, or replace all files except `data/`.
 - **Forgotten password:** reset it on the server, in the folder of the page:
