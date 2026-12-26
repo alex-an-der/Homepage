@@ -81,7 +81,9 @@ To add a language: copy one of the files in `lang/`, name it after the two-lette
 php -S localhost:8000
 ```
 
-PHP's built-in server ignores `.htaccess`, so use it for development only.
+Then open <http://localhost:8000>.
+
+**Keep this one at home:** it is perfect for your own computer, but not for a network or the internet. PHP's built-in server ignores `.htaccess`, so anyone who can reach it could read your `data/` folder without a password.
 
 ## License
 
