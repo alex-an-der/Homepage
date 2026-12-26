@@ -45,7 +45,7 @@ function save() {
         ({ rev, settings, bookmarks } = err.data);
         dirty = false;
         render();
-        toast('Changed on another device. The latest version is loaded, please repeat your last change.');
+        toast(t('Changed on another device. The latest version is loaded, please repeat your last change.'));
       } else {
         dirty = true;
         toast(t('Not saved: {reason}', { reason: err.status ? err.message : t('no connection.') }), t('Try again'), save);
