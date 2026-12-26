@@ -61,7 +61,7 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
 <title><?= $t('Start page') ?></title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="manifest" href="manifest.php">
 <link rel="stylesheet" href="<?= $asset('style.css') ?>">
 <script src="<?= $asset('theme.js') ?>"></script>
 </head>
