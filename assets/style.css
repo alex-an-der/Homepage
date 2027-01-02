@@ -236,6 +236,8 @@ label input, label select {
   color: var(--text);
   font-size: 1rem; /* iOS zooms in below 16px */
 }
+/* Invisible, but not display: none, so that password managers still find it */
+.username { position: absolute; clip-path: inset(50%); pointer-events: none; }
 label input:focus-visible, label select:focus-visible { outline-offset: 0; }
 input::placeholder { color: var(--muted); opacity: .7; }
 .error { margin: -6px 0 16px; color: var(--danger); font-size: .9rem; }

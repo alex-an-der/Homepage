@@ -77,9 +77,9 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
   <h1><?= $t($setup ? 'Set a password' : 'Sign in') ?></h1>
   <?php if ($setup): ?><p><?= $t('It protects your links. At least {n} characters.', ['n' => MIN_PASSWORD]) ?></p><?php endif ?>
   <form method="post" action="./">
-    <input type="text" name="username" value="homepage" autocomplete="username" hidden>
+    <input id="username" class="username" type="text" name="username" value="homepage" autocomplete="username" tabindex="-1" aria-hidden="true">
     <label><?= $t('Password') ?>
-      <input type="password" name="password" required autofocus autocomplete="<?= $setup ? 'new-password' : 'current-password' ?>">
+      <input id="password" type="password" name="password" required autofocus autocomplete="<?= $setup ? 'new-password' : 'current-password' ?>">
     </label>
     <?php if ($setup): ?>
     <label><?= $t('Repeat password') ?>
@@ -174,7 +174,7 @@ $asset = fn(string $f): string => "assets/$f?v=" . filemtime(__DIR__ . "/assets/
 <dialog id="password-dialog" aria-labelledby="password-title">
   <form method="dialog">
     <h2 id="password-title"><?= $t('Change password') ?></h2>
-    <input type="text" name="username" value="homepage" autocomplete="username" hidden>
+    <input id="p-username" class="username" type="text" name="username" value="homepage" autocomplete="username" tabindex="-1" aria-hidden="true">
     <label><?= $t('Current password') ?>
       <input id="p-current" type="password" required autofocus autocomplete="current-password">
     </label>
